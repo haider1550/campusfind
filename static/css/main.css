@@ -53,7 +53,7 @@ h1, h2, h3, h4, h5 { font-weight: 700; color: var(--cf-navy); letter-spacing: -.
 /* cards */
 .card { border: 1px solid var(--cf-border); border-radius: 1rem; box-shadow: 0 1px 3px rgba(11, 31, 58, .04); }
 .card-header { background: transparent; border-bottom: 1px solid var(--cf-border); font-weight: 700; color: var(--cf-navy); }
-.stat-card { padding: 1.15rem 1.25rem; display: flex; align-items: center; gap: 1rem; transition: transform .18s, box-shadow .18s; }
+.stat-card { padding: 1.15rem 1.25rem; display: flex; flex-direction: row; align-items: center; gap: 1rem; transition: transform .18s, box-shadow .18s; }
 .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(11, 31, 58, .1); }
 .stat-icon { width: 3rem; height: 3rem; border-radius: .85rem; display: grid; place-items: center; font-size: 1.4rem; flex-shrink: 0; }
 .stat-value { font-size: 1.7rem; font-weight: 800; line-height: 1; color: var(--cf-navy); }
