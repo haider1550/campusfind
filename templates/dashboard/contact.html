@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="container" style="max-width:760px">
+  <div class="page-header"><h1>Contact us</h1></div>
+  <div class="card p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-6">{% with field=form.name %}{% include "includes/form_field.html" %}{% endwith %}</div>
+        <div class="col-md-6">{% with field=form.email %}{% include "includes/form_field.html" %}{% endwith %}</div>
+      </div>
+      {% with field=form.subject %}{% include "includes/form_field.html" %}{% endwith %}
+      {% with field=form.message %}{% include "includes/form_field.html" %}{% endwith %}
+      <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-send me-1"></i>Send message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

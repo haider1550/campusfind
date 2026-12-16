@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Analytics</h1></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-people" label="Students" value=s.students tone="navy" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-journal-text" label="Total reports" value=total_reports tone="blue" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-trophy" label="Recovered items" value=s.recovered tone="green" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-percent" label="Recovery rate (of found)" value=recovery_rate tone="amber" %}</div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-header">Monthly report statistics</div><div class="card-body"><div class="chart-box"><canvas id="chartMonthly"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Claims by status</div><div class="card-body"><div class="chart-box"><canvas id="chartClaims"></canvas></div></div></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-header">Most frequently lost categories</div><div class="card-body"><div class="chart-box"><canvas id="chartCategories"></canvas></div></div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Top places where items are lost</div>
+    <ul class="list-group list-group-flush">{% for r in top_locations %}<li class="list-group-item d-flex justify-content-between">{{ r.location__name }}<span class="badge text-bg-primary">{{ r.c }}</span></li>{% empty %}<li class="list-group-item text-muted">No data yet.</li>{% endfor %}</ul></div></div>
+</div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

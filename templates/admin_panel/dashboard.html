@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% load item_extras static %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Admin Dashboard</h1><div class="text-muted">Overview of CampusFind activity</div></div>
+  <a class="btn btn-primary" href="{% url 'admin_panel:analytics' %}"><i class="bi bi-graph-up-arrow me-1"></i>Full analytics</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-people" label="Registered students" value=s.students tone="navy" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-search" label="Lost reports" value=s.lost tone="blue" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-box2-heart" label="Found reports" value=s.found tone="amber" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-hourglass-split" label="Reports awaiting approval" value=s.pending_reports tone="red" %}</div>
+  <div class="col-6 col-xl-4">{% include "includes/stat_card.html" with icon="bi-inbox" label="Pending claims" value=s.pending_claims tone="amber" %}</div>
+  <div class="col-6 col-xl-4">{% include "includes/stat_card.html" with icon="bi-patch-check" label="Approved claims" value=s.approved_claims tone="green" %}</div>
+  <div class="col-12 col-xl-4">{% include "includes/stat_card.html" with icon="bi-trophy" label="Recovered items" value=s.recovered tone="green" %}</div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-8"><div class="card"><div class="card-header">Monthly reports</div><div class="card-body"><div class="chart-box"><canvas id="chartMonthly"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Claims by status</div><div class="card-body"><div class="chart-box"><canvas id="chartClaims"></canvas></div></div></div></div>
+  <div class="col-12"><div class="card"><div class="card-header">Most frequently lost categories</div><div class="card-body"><div class="chart-box" style="height:240px"><canvas id="chartCategories"></canvas></div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card"><div class="card-header d-flex justify-content-between">Claims to review <a class="small fw-normal" href="{% url 'admin_panel:claims' %}">All claims</a></div>
+    <div class="list-group list-group-flush">
+      {% for c in pending_claims %}<a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{% url 'admin_panel:claim_review' c.pk %}"><span><strong>{{ c.found_item.title }}</strong><br><span class="small text-muted">by {{ c.claimant.display_name }} &middot; {{ c.created_at|timesince }} ago</span></span><span class="badge {{ c.status|badge_class }}">{{ c.get_status_display }}</span></a>
+      {% empty %}<div class="p-3 text-muted small">No claims waiting.</div>{% endfor %}
+    </div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Reports awaiting approval</div>
+    <div class="list-group list-group-flush">
+      {% for i in pending_lost %}<a class="list-group-item list-group-item-action" href="{% url 'admin_panel:items' 'lost' %}?approval=pending"><span class="badge text-bg-dark me-2">Lost</span>{{ i.title }} <span class="small text-muted">by {{ i.reporter.username }}</span></a>{% endfor %}
+      {% for i in pending_found %}<a class="list-group-item list-group-item-action" href="{% url 'admin_panel:items' 'found' %}?approval=pending"><span class="badge text-bg-warning me-2">Found</span>{{ i.title }} <span class="small text-muted">by {{ i.reporter.username }}</span></a>{% endfor %}
+      {% if not pending_lost and not pending_found %}<div class="p-3 text-muted small">Nothing waiting for approval.</div>{% endif %}
+    </div></div></div>
+</div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Notifications</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm {% if filter == 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?filter=unread">Unread</a>
+    <a class="btn btn-sm {% if filter != 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?">All</a>
+    <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">Mark all as read</button></form>
+  </div>
+</div>
+<div class="card">
+  {% for n in page_obj %}
+  <form method="post" action="{% url 'notifications:read' n.pk %}">{% csrf_token %}
+    <button type="submit" class="notif-item {% if not n.is_read %}unread{% endif %} w-100 text-start border-0 border-bottom bg-transparent">
+      <i class="bi {{ n.icon }}"></i>
+      <div class="flex-grow-1"><div class="fw-semibold">{{ n.title }}{% if not n.is_read %} <span class="badge text-bg-primary">New</span>{% endif %}</div><div class="small text-muted">{{ n.message }}</div><div class="small text-muted">{{ n.created_at|timesince }} ago</div></div>
+    </button>
+  </form>
+  {% empty %}<div class="p-3">{% include "includes/empty_state.html" with icon="bi-bell-slash" title="No notifications" text="You will be notified about matches, claims and recoveries." %}</div>{% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

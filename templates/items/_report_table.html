@@ -1,0 +1,23 @@
+{% load item_extras %}
+<div class="card table-card">
+  {% if rows %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Item</th><th>Category</th><th>Date</th><th>Approval</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for item in rows %}
+      <tr>
+        <td><a class="fw-semibold text-decoration-none" href="{{ item.get_absolute_url }}">{{ item.title }}</a><div class="small text-muted">{{ item.location.name }}</div></td>
+        <td>{{ item.category.name }}</td>
+        <td>{{ item.event_date|date:"d M Y" }}</td>
+        <td><span class="badge {{ item.approval_status|badge_class }}">{{ item.get_approval_status_display }}</span></td>
+        <td><span class="badge {{ item.status|badge_class }}">{{ item.get_status_display }}</span></td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ item.get_absolute_url }}">View</a>
+          {% if item.status == 'active' %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'items:edit' kind item.pk %}">Edit</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{% include "includes/empty_state.html" with icon="bi-journal" title="No reports yet" text="Reports you submit will be listed here." label="Create a report" %}{% endif %}
+</div>

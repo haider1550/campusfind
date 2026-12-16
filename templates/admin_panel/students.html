@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Students</h1>
+  <form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, email, ID..."><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button></form></div>
+<div class="card table-card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Student</th><th>Student ID</th><th>Department</th><th class="text-center">Lost</th><th class="text-center">Found</th><th class="text-center">Claims</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for u in page_obj %}
+    <tr><td><div class="fw-semibold">{{ u.display_name }}</div><div class="small text-muted">{{ u.email }}</div></td>
+      <td>{{ u.profile.student_id|default:"-" }}</td><td>{{ u.profile.department|default:"-" }}</td>
+      <td class="text-center">{{ u.lost_count }}</td><td class="text-center">{{ u.found_count }}</td><td class="text-center">{{ u.claim_count }}</td>
+      <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}</td>
+      <td class="text-end"><form method="post" action="{% url 'admin_panel:student_toggle' u.pk %}" data-confirm="Change this account's status?">{% csrf_token %}<button class="btn btn-sm btn-outline-{% if u.is_active %}danger{% else %}success{% endif %}" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="8">{% include "includes/empty_state.html" with icon="bi-people" title="No students found" %}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" with querystring="q="|add:q %}
+{% endblock %}

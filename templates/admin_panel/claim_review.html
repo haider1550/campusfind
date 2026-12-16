@@ -1,0 +1,58 @@
+{% extends "app_base.html" %}
+{% load item_extras %}
+{% block title %}Review claim #{{ claim.pk }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Review claim #{{ claim.pk }}</h1><span class="badge fs-6 {{ claim.status|badge_class }}">{{ claim.get_status_display }}</span></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4 mb-4">
+      <h5>Claimant</h5>
+      <p class="mb-1"><strong>{{ claim.claimant.display_name }}</strong> (@{{ claim.claimant.username }}) &middot; {{ claim.claimant.email }}</p>
+      <p class="text-muted small">Student ID: {{ claim.claimant.profile.student_id|default:"not provided" }} &middot; Phone: {{ claim.claimant.profile.phone|default:"-" }}</p>
+      <h6>Ownership explanation</h6><p>{{ claim.explanation|linebreaksbr }}</p>
+      <h6>Private identifying information (from claimant)</h6><p class="p-2 bg-light rounded">{{ claim.private_details|linebreaksbr }}</p>
+      {% if claim.evidence %}<a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'claims:evidence' claim.pk %}"><i class="bi bi-paperclip me-1"></i>Open evidence file</a>{% else %}<span class="text-muted small">No evidence uploaded.</span>{% endif %}
+    </div>
+    <div class="card p-4">
+      <h5>Found item record</h5>
+      <p class="mb-1"><a href="{{ claim.found_item.get_absolute_url }}"><strong>{{ claim.found_item.title }}</strong></a> &middot; {{ claim.found_item.category.name }} &middot; {{ claim.found_item.location.name }}</p>
+      <p class="small text-muted">Found {{ claim.found_item.found_date|date:"d M Y" }} by {{ claim.found_item.reporter.display_name }}{% if claim.found_item.currently_kept_at %} &middot; kept at {{ claim.found_item.currently_kept_at }}{% endif %}</p>
+      <h6>Public description</h6><p>{{ claim.found_item.description|linebreaksbr }}</p>
+      <h6>Finder's private details <span class="text-muted small">(compare with the claimant's)</span></h6>
+      <p class="p-2 bg-light rounded">{{ claim.found_item.identifying_details|default:"The finder did not record private details."|linebreaksbr }}</p>
+      {% if claim.lost_item %}<hr><h6>Claimant's linked lost report</h6><p class="mb-1"><a href="{{ claim.lost_item.get_absolute_url }}">{{ claim.lost_item.title }}</a> &middot; lost {{ claim.lost_item.lost_date|date:"d M Y" }} at {{ claim.lost_item.location.name }}</p>
+        <p class="small p-2 bg-light rounded">{{ claim.lost_item.identifying_details|default:"No private details recorded."|linebreaksbr }}</p>
+        {% if match %}<span class="badge {{ match.score|score_class }}">System match suggestion: {{ match.score }}%</span> <span class="small text-muted">(suggestion only)</span>{% endif %}{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-4 mb-4">
+      <h5>Decision</h5>
+      {% if claim.status == 'pending' or claim.status == 'under_review' %}
+      <form method="post">{% csrf_token %}
+        {% include "includes/form_field.html" with field=review_form.notes %}
+        <div class="d-grid gap-2">
+          {% if claim.status == 'pending' %}<button class="btn btn-outline-primary" name="action" value="review" type="submit"><i class="bi bi-search me-1"></i>Start review</button>{% endif %}
+          <button class="btn btn-success" name="action" value="approve" type="submit"><i class="bi bi-check-circle me-1"></i>Approve claim</button>
+          <button class="btn btn-danger" name="action" value="reject" type="submit"><i class="bi bi-x-circle me-1"></i>Reject claim</button>
+        </div>
+      </form>
+      {% elif claim.status == 'approved' and not handover %}
+      <div class="alert alert-success small">Claim approved. When the owner collects the item, record the handover below.</div>
+      <form method="post">{% csrf_token %}
+        {% for field in handover_form %}{% include "includes/form_field.html" %}{% endfor %}
+        <button class="btn btn-primary w-100" name="action" value="handover" type="submit"><i class="bi bi-hand-thumbs-up me-1"></i>Confirm handover &amp; mark as returned</button>
+      </form>
+      {% elif handover %}
+      <div class="alert alert-success mb-0"><strong>Handed over</strong> to {{ handover.received_by_name }} on {{ handover.handed_over_at|date:"d M Y H:i" }}.{% if handover.notes %}<br>{{ handover.notes }}{% endif %}</div>
+      {% else %}
+      <div class="alert alert-secondary mb-0">This claim is closed ({{ claim.get_status_display }}).</div>
+      {% endif %}
+      {% if claim.admin_notes %}<hr><h6>Saved notes</h6><p class="small mb-0">{{ claim.admin_notes|linebreaksbr }}</p>{% endif %}
+    </div>
+    <div class="card"><div class="card-header">Status history</div><div class="card-body"><ul class="timeline">
+      {% for h in history %}<li><div class="fw-semibold">{{ h.new_status|cut:"_"|title }}</div><div class="small text-muted">{{ h.note }} &middot; {{ h.changed_by|default:"system" }} &middot; {{ h.created_at|date:"d M H:i" }}</div></li>{% empty %}<li>No history.</li>{% endfor %}
+    </ul></div></div>
+  </div>
+</div>
+{% endblock %}

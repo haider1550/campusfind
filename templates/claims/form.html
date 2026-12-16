@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block title %}Claim item{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Submit an ownership claim</h1></div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card item-card">
+      <div class="item-thumb">{% if found.image %}<img src="{% url 'items:image' 'found' found.pk %}" alt="{{ found.title }}">{% else %}<i class="bi {{ found.category.icon }}"></i>{% endif %}</div>
+      <div class="card-body"><span class="badge text-bg-light border mb-2">{{ found.category.name }}</span><h5>{{ found.title }}</h5>
+        <div class="item-meta"><i class="bi bi-geo-alt"></i>{{ found.location.name }}</div>
+        <div class="item-meta"><i class="bi bi-calendar-event"></i>Found {{ found.found_date|date:"d M Y" }}</div></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="alert alert-warning"><i class="bi bi-shield-exclamation me-1"></i>Be honest and specific. An administrator will compare your answers with the private details recorded by the finder. False claims may lead to account suspension.</div>
+    <div class="card p-4">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+        <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-send me-1"></i>Submit claim</button>
+        <a class="btn btn-outline-secondary" href="{{ found.get_absolute_url }}">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% block title %}Recovery History{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Recovery History</h1></div>
+<div class="card mb-4"><div class="card-header">Items I got back</div>
+  {% for h in handovers %}
+  <div class="notif-item"><i class="bi bi-trophy"></i><div><div class="fw-semibold">{{ h.claim.found_item.title }}</div><div class="small text-muted">Handed over on {{ h.handed_over_at|date:"d M Y" }}</div></div></div>
+  {% empty %}<div class="p-3">{% include "includes/empty_state.html" with icon="bi-trophy" title="No recovered items yet" text="Recovered items will be listed here after a verified handover." %}</div>{% endfor %}
+</div>
+<div class="card mb-4"><div class="card-header">My lost reports marked as recovered</div>
+  {% for i in recovered_lost %}<div class="notif-item"><i class="bi bi-check2-circle"></i><div><a class="fw-semibold" href="{{ i.get_absolute_url }}">{{ i.title }}</a><div class="small text-muted">{{ i.location.name }} &middot; lost {{ i.lost_date|date:"d M Y" }}</div></div></div>
+  {% empty %}<div class="p-3 text-muted small">None yet.</div>{% endfor %}
+</div>
+<div class="card"><div class="card-header">Items I found that were returned to their owners</div>
+  {% for i in helped %}<div class="notif-item"><i class="bi bi-heart"></i><div><a class="fw-semibold" href="{{ i.get_absolute_url }}">{{ i.title }}</a><div class="small text-muted">Thank you for helping a fellow student!</div></div></div>
+  {% empty %}<div class="p-3 text-muted small">None yet.</div>{% endfor %}
+</div>
+{% endblock %}

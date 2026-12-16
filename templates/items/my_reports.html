@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% load item_extras %}
+{% block title %}My Reports{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Reports</h1><div><a href="{% url 'items:create' 'lost' %}" class="btn btn-primary btn-sm me-1">+ Lost</a><a href="{% url 'items:create' 'found' %}" class="btn btn-accent btn-sm">+ Found</a></div></div>
+<ul class="nav nav-pills mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-lost" type="button">Lost <span class="badge text-bg-light">{{ lost_items|length }}</span></button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-found" type="button">Found <span class="badge text-bg-light">{{ found_items|length }}</span></button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-lost">{% include "items/_report_table.html" with rows=lost_items kind="lost" %}</div>
+  <div class="tab-pane fade" id="tab-found">{% include "items/_report_table.html" with rows=found_items kind="found" %}</div>
+</div>
+{% endblock %}

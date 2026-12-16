@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Smart Campus Lost &amp; Found{% endblock %}
+{% block shell %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge text-bg-warning mb-3">Smart Campus Lost &amp; Found</span>
+        <h1>Lost something on campus? Let's bring it home.</h1>
+        <p class="lead my-4">Report lost and found belongings, get smart match suggestions, and recover your items safely with administrator-verified claims.</p>
+        <form action="{% url 'items:list' 'found' %}" method="get" class="hero-search d-flex gap-2 mb-4">
+          <input type="text" name="q" class="form-control form-control-lg" placeholder="Search found items, e.g. &quot;ID card&quot;, &quot;black wallet&quot;">
+          <button class="btn btn-accent px-4" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+        <a href="{% url 'items:create' 'lost' %}" class="btn btn-accent btn-lg me-2 mb-2"><i class="bi bi-plus-circle me-1"></i>Report Lost Item</a>
+        <a href="{% url 'items:create' 'found' %}" class="btn btn-outline-light btn-lg mb-2"><i class="bi bi-box2-heart me-1"></i>Report Found Item</a>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="row g-3">
+          <div class="col-6"><div class="card p-3 text-center"><div class="stat-value">{{ stat_lost }}</div><div class="stat-label">Lost reports</div></div></div>
+          <div class="col-6"><div class="card p-3 text-center"><div class="stat-value">{{ stat_found }}</div><div class="stat-label">Found reports</div></div></div>
+          <div class="col-12"><div class="card p-3 text-center"><div class="stat-value text-success">{{ stat_returned }}</div><div class="stat-label">Items returned to owners</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="section-title"><h2>How CampusFind works</h2><p class="text-muted">Four simple steps from "lost" to "found".</p></div>
+  <div class="row g-4 text-center">
+    <div class="col-md-3"><div class="step-circle"><i class="bi bi-flag"></i></div><h5>1. Report</h5><p class="text-muted small">Submit a lost or found report with a photo and details.</p></div>
+    <div class="col-md-3"><div class="step-circle"><i class="bi bi-stars"></i></div><h5>2. Match</h5><p class="text-muted small">Our algorithm suggests possible matches with an explainable score.</p></div>
+    <div class="col-md-3"><div class="step-circle"><i class="bi bi-patch-question"></i></div><h5>3. Claim</h5><p class="text-muted small">Owners submit a claim with private details only they would know.</p></div>
+    <div class="col-md-3"><div class="step-circle"><i class="bi bi-shield-check"></i></div><h5>4. Verify &amp; return</h5><p class="text-muted small">An administrator verifies ownership and hands the item over.</p></div>
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h3 class="mb-0">Recently reported lost</h3><a href="{% url 'items:list' 'lost' %}">View all &rarr;</a></div>
+  <div class="row g-4 mb-5">
+    {% for item in recent_lost %}<div class="col-md-4">{% include "includes/item_card.html" %}</div>
+    {% empty %}<div class="col-12">{% include "includes/empty_state.html" with icon="bi-search" title="No lost items yet" text="Reports appear here once approved." %}</div>{% endfor %}
+  </div>
+  <div class="d-flex justify-content-between align-items-center mb-3"><h3 class="mb-0">Recently found</h3><a href="{% url 'items:list' 'found' %}">View all &rarr;</a></div>
+  <div class="row g-4">
+    {% for item in recent_found %}<div class="col-md-4">{% include "includes/item_card.html" %}</div>
+    {% empty %}<div class="col-12">{% include "includes/empty_state.html" with icon="bi-box-seam" title="No found items yet" text="Found reports appear here once approved." %}</div>{% endfor %}
+  </div>
+</section>
+{% include "includes/footer.html" %}
+{% endblock %}

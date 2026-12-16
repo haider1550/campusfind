@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% load item_extras %}
+{% block title %}Claim #{{ claim.pk }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Claim #{{ claim.pk }}</h1><span class="badge fs-6 {{ claim.status|badge_class }}">{{ claim.get_status_display }}</span></div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-4 mb-4">
+      <h5>Item: <a href="{{ claim.found_item.get_absolute_url }}">{{ claim.found_item.title }}</a></h5>
+      {% if claim.lost_item %}<p class="text-muted small">Linked to your lost report: <a href="{{ claim.lost_item.get_absolute_url }}">{{ claim.lost_item.title }}</a></p>{% endif %}
+      <h6 class="mt-3">Your explanation</h6><p>{{ claim.explanation|linebreaksbr }}</p>
+      <h6>Private identifying information</h6><p>{{ claim.private_details|linebreaksbr }}</p>
+      {% if claim.evidence %}<h6>Evidence</h6><a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'claims:evidence' claim.pk %}"><i class="bi bi-paperclip me-1"></i>View uploaded evidence</a>{% endif %}
+    </div>
+    {% if claim.admin_notes %}<div class="alert alert-{% if claim.status == 'rejected' %}danger{% else %}success{% endif %}"><div class="fw-semibold mb-1">Administrator notes</div>{{ claim.admin_notes|linebreaksbr }}</div>{% endif %}
+    {% if claim.status == 'approved' and not claim.has_handover %}<div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>Your claim was approved. Please visit the campus administration office with your student ID to collect the item.</div>{% endif %}
+    {% if claim.has_handover %}<div class="alert alert-success"><i class="bi bi-trophy me-1"></i>This item was handed over on {{ claim.handover.handed_over_at|date:"d M Y H:i" }}. Recovery complete!</div>{% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header">Progress</div><div class="card-body"><ul class="timeline">
+      {% for h in history %}<li><div class="fw-semibold">{{ h.new_status|cut:"_"|title }}</div><div class="small text-muted">{{ h.note }}<br>{{ h.created_at|date:"d M Y H:i" }}</div></li>{% empty %}<li>Submitted</li>{% endfor %}
+    </ul></div></div>
+  </div>
+</div>
+{% endblock %}

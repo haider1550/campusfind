@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}How It Works{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px">
+  <div class="page-header"><h1>How It Works</h1></div>
+  <div class="card p-4 mb-4">
+    <h5>Example: a lost ID card</h5>
+    <ul class="timeline mt-3">
+      <li><strong>1. Ayesha loses her university ID card</strong><br><span class="text-muted">She logs in and submits a Lost Item report.</span></li>
+      <li><strong>2. Bilal finds the card</strong><br><span class="text-muted">He submits a Found Item report. Photos of ID cards stay hidden from the public.</span></li>
+      <li><strong>3. Administrators approve reports</strong><br><span class="text-muted">Approved reports become visible, and the matching engine compares them.</span></li>
+      <li><strong>4. Ayesha sees a suggested match</strong><br><span class="text-muted">The match percentage is a suggestion, not proof of ownership.</span></li>
+      <li><strong>5. Ayesha submits a claim</strong><br><span class="text-muted">She explains why it is hers and gives private details only the owner would know.</span></li>
+      <li><strong>6. An administrator verifies the claim</strong><br><span class="text-muted">Evidence is reviewed, notes are added, and the claim is approved or rejected.</span></li>
+      <li><strong>7. Handover</strong><br><span class="text-muted">The card is handed over, the handover is recorded and both reports are marked as returned.</span></li>
+    </ul>
+  </div>
+  <div class="text-center"><a class="btn btn-primary" href="{% url 'accounts:register' %}">Get started</a></div>
+</div>
+{% endblock %}

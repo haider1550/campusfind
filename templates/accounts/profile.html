@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Profile</h1></div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-4 text-center">
+      <div class="stat-icon tone-navy mx-auto mb-3" style="width:5rem;height:5rem;font-size:2.4rem"><i class="bi bi-person"></i></div>
+      <h4 class="mb-0">{{ user.display_name }}</h4>
+      <div class="text-muted">@{{ user.username }}</div>
+      <div class="mt-2"><span class="badge text-bg-primary">{{ user.get_role_display }}</span></div>
+      <hr><div class="small text-muted">Member since {{ user.date_joined|date:"d M Y" }}</div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row">
+          {% for field in user_form %}<div class="col-md-6">{% include "includes/form_field.html" %}</div>{% endfor %}
+          {% for field in profile_form %}<div class="col-md-6">{% include "includes/form_field.html" %}</div>{% endfor %}
+        </div>
+        <button class="btn btn-primary js-loading" type="submit">Save changes</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

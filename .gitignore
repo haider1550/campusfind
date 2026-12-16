@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/item_images/*
+media/evidence/*
+!media/item_images/.gitkeep
+!media/evidence/.gitkeep
+staticfiles/

@@ -1,0 +1,11 @@
+<footer class="footer mt-5 py-4" style="margin-top:3rem">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+    <div><strong class="text-white">CampusFind</strong> &middot; Smart Campus Lost &amp; Found Portal</div>
+    <div class="d-flex gap-3 small">
+      <a href="{% url 'dashboard:about' %}">About</a>
+      <a href="{% url 'dashboard:how_it_works' %}">How it works</a>
+      <a href="{% url 'dashboard:contact' %}">Contact</a>
+    </div>
+    <div class="small">&copy; {% now "Y" %} CampusFind. Web Engineering Project.</div>
+  </div>
+</footer>

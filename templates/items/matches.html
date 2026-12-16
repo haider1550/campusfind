@@ -1,0 +1,37 @@
+{% extends "app_base.html" %}
+{% load item_extras %}
+{% block title %}Suggested Matches{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Suggested Matches</h1></div>
+<div class="alert alert-info"><i class="bi bi-info-circle me-1"></i><strong>Please note:</strong> a match percentage is only a <em>suggestion</em> based on name, category, location, date and keywords. It is <strong>not proof of ownership</strong>. Only matches of {{ threshold }}% or more are shown, and every claim is verified by an administrator.</div>
+<div class="row g-4">
+  {% for m in matches %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="text-center"><div class="score-ring">{{ m.score }}%</div><div class="small text-muted">match</div></div>
+          <div class="flex-grow-1">
+            <div class="progress" style="height:10px"><div class="progress-bar {{ m.score|score_class }}" style="width:{{ m.score }}%"></div></div>
+            <div class="small text-muted mt-1">for your lost item <strong>{{ m.lost_item.title }}</strong></div>
+          </div>
+        </div>
+        <h5>{{ m.found_item.title }}</h5>
+        <div class="item-meta mb-1"><i class="bi bi-geo-alt"></i>{{ m.found_item.location.name }}</div>
+        <div class="item-meta mb-3"><i class="bi bi-calendar-event"></i>Found {{ m.found_item.found_date|date:"d M Y" }}</div>
+        <a class="small" data-bs-toggle="collapse" href="#why{{ m.pk }}">Why this match? <i class="bi bi-chevron-down"></i></a>
+        <div class="collapse mt-2" id="why{{ m.pk }}">
+          {% for r in m.reasons %}<div class="reason-row"><span><strong>{{ r.label }}</strong> <span class="text-muted">{{ r.note }}</span></span><span>{{ r.points }}/{{ r.max }}</span></div>{% endfor %}
+        </div>
+      </div>
+      <div class="card-footer bg-transparent d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ m.found_item.get_absolute_url }}">View item</a>
+        <a class="btn btn-accent btn-sm" href="{% url 'claims:create' m.found_item.pk %}?lost={{ m.lost_item.pk }}">This is mine, claim it</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 card">{% include "includes/empty_state.html" with icon="bi-stars" title="No suggested matches yet" text="Once an approved found report resembles one of your approved lost reports, it will show up here." %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

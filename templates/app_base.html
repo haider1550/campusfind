@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block shell %}
+<div class="app-shell">
+  {% include "includes/sidebar.html" %}
+  <main class="app-main">
+    <div class="container-fluid px-3 px-lg-4 py-4 fade-in">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

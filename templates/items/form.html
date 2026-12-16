@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Report{% endif %} {{ kind }} item{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{% if editing %}Edit {{ kind }} report{% else %}Report a {{ kind }} item{% endif %}</h1></div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+        <div class="row">
+          {% for field in form %}
+          <div class="{% if field.name == 'description' or field.name == 'identifying_details' or field.name == 'image' %}col-12{% else %}col-md-6{% endif %}">
+            {% include "includes/form_field.html" %}
+            {% if field.name == 'image' %}<img id="imgPreview" class="img-preview mb-3" alt="Preview">{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-check2-circle me-1"></i>{% if editing %}Save changes{% else %}Submit report{% endif %}</button>
+        <a href="{% url 'items:my_reports' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h5><i class="bi bi-shield-check text-primary me-2"></i>Safety tips</h5>
+      <ul class="small text-muted ps-3 mb-0">
+        <li>Do not write ID numbers or phone numbers in the public description.</li>
+        <li>Keep one or two secret details (scratches, serial number) in the <strong>private</strong> field to prove ownership later.</li>
+        <li>Photos of ID cards and documents are hidden from the public automatically.</li>
+        <li>New reports appear publicly after an administrator approves them.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.querySelector("input[type=file]");
+    if (input) { input.setAttribute("data-preview", "#imgPreview"); }
+  })();
+</script>
+{% endblock %}
