@@ -1,17 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Login{% endblock %}
 {% block content %}
-<div class="container"><div class="auth-wrap">
-  <div class="card auth-card">
-    <div class="text-center mb-4"><div class="step-circle"><i class="bi bi-box-arrow-in-right"></i></div><h2 class="h3">Welcome back</h2><p class="text-muted mb-0">Log in to manage your reports and claims.</p></div>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
-      {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
-      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
-      <button type="submit" class="btn btn-primary w-100 js-loading">Log in</button>
-    </form>
-    <p class="text-center mt-3 mb-0 text-muted">New here? <a href="{% url 'accounts:register' %}">Create a student account</a></p>
+<div class="auth-page">
+  <div class="container">
+    <div class="auth-split">
+      {% include "includes/auth_aside.html" with aside_title="Welcome back to CampusFind." aside_text="Log in to manage your reports, check match suggestions and track claims." %}
+      <div class="auth-panel">
+        <div class="auth-form-wrap">
+          <div class="auth-heading">
+            <h2>Log in</h2>
+            <p class="text-muted">Use your campus account details to continue.</p>
+          </div>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ form.non_field_errors.0 }}</div>{% endif %}
+            {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+            {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+            <button type="submit" class="btn btn-primary w-100 js-loading">Log in</button>
+          </form>
+          <p class="text-center mt-4 mb-0 text-muted">New here? <a href="{% url 'accounts:register' %}">Create a student account</a></p>
+        </div>
+      </div>
+    </div>
   </div>
-</div></div>
+</div>
 {% endblock %}

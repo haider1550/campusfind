@@ -1,12 +1,49 @@
 {% extends "app_base.html" %}
 {% block title %}Handover Records{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Handover Records</h1></div>
-<div class="card table-card"><div class="table-responsive"><table class="table align-middle mb-0">
-  <thead><tr><th>Item</th><th>Received by</th><th>ID checked</th><th>Handed by</th><th>Date</th><th>Notes</th></tr></thead>
-  <tbody>{% for h in page_obj %}
-    <tr><td class="fw-semibold"><a class="text-decoration-none" href="{% url 'admin_panel:claim_review' h.claim.pk %}">{{ h.claim.found_item.title }}</a></td><td>{{ h.received_by_name }}</td><td>{{ h.received_student_id|default:"-" }}</td><td>{{ h.handed_over_by.display_name|default:"-" }}</td><td>{{ h.handed_over_at|date:"d M Y H:i" }}</td><td class="small text-muted">{{ h.notes|default:"-" }}</td></tr>
-  {% empty %}<tr><td colspan="6">{% include "includes/empty_state.html" with icon="bi-hand-thumbs-up" title="No handovers recorded yet" %}</td></tr>{% endfor %}</tbody>
-</table></div></div>
+<div class="page-header">
+  <div>
+    <h1>Handover Records</h1>
+    <div class="page-subtitle">{{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }} handed over to verified owners.</div>
+  </div>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Received by</th>
+          <th scope="col">ID checked</th>
+          <th scope="col">Handed by</th>
+          <th scope="col">Date</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in page_obj %}
+        <tr>
+          <td>
+            <a class="report-title" href="{% url 'admin_panel:claim_review' h.claim.pk %}">{{ h.claim.found_item.title }}</a>
+            <span class="report-sub"><i class="bi bi-person" aria-hidden="true"></i>Claim #{{ h.claim.pk }} &middot; {{ h.claim.claimant.display_name }}</span>
+          </td>
+          <td class="fw-semibold">{{ h.received_by_name }}</td>
+          <td>{% if h.received_student_id %}<span class="text-nowrap">{{ h.received_student_id }}</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+          <td>{{ h.handed_over_by.display_name|default:"-" }}</td>
+          <td class="text-nowrap">{{ h.handed_over_at|date:"d M Y H:i" }}</td>
+          <td class="small text-muted">{{ h.notes|default:"-"|linebreaksbr }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            {% include "includes/empty_state.html" with icon="bi-hand-thumbs-up" title="No handovers recorded yet" text="Approved claims will appear here once the item is handed over." %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% include "includes/pagination.html" %}
 {% endblock %}

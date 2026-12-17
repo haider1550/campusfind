@@ -1,35 +1,42 @@
 {% with current=request.resolver_match.view_name %}
-<aside class="app-sidebar" id="sidebar">
+<aside class="app-sidebar" id="sidebar" aria-label="Dashboard navigation">
+  <div class="sidebar-head d-lg-none">
+    <span class="fw-bold text-navy">Navigation</span>
+    <button type="button" class="btn btn-icon" id="sidebarClose" aria-label="Close navigation">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
   {% if user.is_campus_admin %}
   <div class="sidebar-title">Administration</div>
-  <a class="sidebar-link {% if current == 'admin_panel:dashboard' %}active{% endif %}" href="{% url 'admin_panel:dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
-  <a class="sidebar-link {% if current == 'admin_panel:analytics' %}active{% endif %}" href="{% url 'admin_panel:analytics' %}"><i class="bi bi-graph-up-arrow"></i>Analytics</a>
+  <a class="sidebar-link {% if current == 'admin_panel:dashboard' %}active{% endif %}" href="{% url 'admin_panel:dashboard' %}" title="Dashboard"{% if current == 'admin_panel:dashboard' %} aria-current="page"{% endif %}><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="sidebar-label">Dashboard</span></a>
+  <a class="sidebar-link {% if current == 'admin_panel:analytics' %}active{% endif %}" href="{% url 'admin_panel:analytics' %}" title="Analytics"{% if current == 'admin_panel:analytics' %} aria-current="page"{% endif %}><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span class="sidebar-label">Analytics</span></a>
   <div class="sidebar-title">Manage</div>
-  <a class="sidebar-link {% if current == 'admin_panel:students' %}active{% endif %}" href="{% url 'admin_panel:students' %}"><i class="bi bi-people"></i>Students</a>
-  <a class="sidebar-link {% if current == 'admin_panel:items' and request.resolver_match.kwargs.kind == 'lost' %}active{% endif %}" href="{% url 'admin_panel:items' 'lost' %}"><i class="bi bi-search"></i>Lost Items</a>
-  <a class="sidebar-link {% if current == 'admin_panel:items' and request.resolver_match.kwargs.kind == 'found' %}active{% endif %}" href="{% url 'admin_panel:items' 'found' %}"><i class="bi bi-box2-heart"></i>Found Items</a>
-  <a class="sidebar-link {% if current == 'admin_panel:claims' or current == 'admin_panel:claim_review' %}active{% endif %}" href="{% url 'admin_panel:claims' %}"><i class="bi bi-patch-check"></i>Claims</a>
-  <a class="sidebar-link {% if current == 'admin_panel:handovers' %}active{% endif %}" href="{% url 'admin_panel:handovers' %}"><i class="bi bi-hand-thumbs-up"></i>Handover Records</a>
+  <a class="sidebar-link {% if current == 'admin_panel:students' %}active{% endif %}" href="{% url 'admin_panel:students' %}" title="Students"{% if current == 'admin_panel:students' %} aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i><span class="sidebar-label">Students</span></a>
+  <a class="sidebar-link {% if current == 'admin_panel:items' and request.resolver_match.kwargs.kind == 'lost' %}active{% endif %}" href="{% url 'admin_panel:items' 'lost' %}" title="Lost Items"{% if current == 'admin_panel:items' and request.resolver_match.kwargs.kind == 'lost' %} aria-current="page"{% endif %}><i class="bi bi-search" aria-hidden="true"></i><span class="sidebar-label">Lost Items</span></a>
+  <a class="sidebar-link {% if current == 'admin_panel:items' and request.resolver_match.kwargs.kind == 'found' %}active{% endif %}" href="{% url 'admin_panel:items' 'found' %}" title="Found Items"{% if current == 'admin_panel:items' and request.resolver_match.kwargs.kind == 'found' %} aria-current="page"{% endif %}><i class="bi bi-box2-heart" aria-hidden="true"></i><span class="sidebar-label">Found Items</span></a>
+  <a class="sidebar-link {% if current == 'admin_panel:claims' or current == 'admin_panel:claim_review' %}active{% endif %}" href="{% url 'admin_panel:claims' %}" title="Claims"{% if current == 'admin_panel:claims' or current == 'admin_panel:claim_review' %} aria-current="page"{% endif %}><i class="bi bi-patch-check" aria-hidden="true"></i><span class="sidebar-label">Claims</span></a>
+  <a class="sidebar-link {% if current == 'admin_panel:handovers' %}active{% endif %}" href="{% url 'admin_panel:handovers' %}" title="Handover Records"{% if current == 'admin_panel:handovers' %} aria-current="page"{% endif %}><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i><span class="sidebar-label">Handover Records</span></a>
   <div class="sidebar-title">Settings</div>
-  <a class="sidebar-link {% if request.resolver_match.kwargs.slug == 'categories' %}active{% endif %}" href="{% url 'admin_panel:catalog' 'categories' %}"><i class="bi bi-tags"></i>Categories</a>
-  <a class="sidebar-link {% if request.resolver_match.kwargs.slug == 'locations' %}active{% endif %}" href="{% url 'admin_panel:catalog' 'locations' %}"><i class="bi bi-geo-alt"></i>Locations</a>
-  <a class="sidebar-link {% if current == 'admin_panel:notifications' %}active{% endif %}" href="{% url 'admin_panel:notifications' %}"><i class="bi bi-megaphone"></i>Announcements</a>
-  {% if user.is_superuser %}<a class="sidebar-link" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock"></i>Django Admin</a>{% endif %}
+  <a class="sidebar-link {% if request.resolver_match.kwargs.slug == 'categories' %}active{% endif %}" href="{% url 'admin_panel:catalog' 'categories' %}" title="Categories"{% if request.resolver_match.kwargs.slug == 'categories' %} aria-current="page"{% endif %}><i class="bi bi-tags" aria-hidden="true"></i><span class="sidebar-label">Categories</span></a>
+  <a class="sidebar-link {% if request.resolver_match.kwargs.slug == 'locations' %}active{% endif %}" href="{% url 'admin_panel:catalog' 'locations' %}" title="Locations"{% if request.resolver_match.kwargs.slug == 'locations' %} aria-current="page"{% endif %}><i class="bi bi-geo-alt" aria-hidden="true"></i><span class="sidebar-label">Locations</span></a>
+  <a class="sidebar-link {% if current == 'admin_panel:notifications' %}active{% endif %}" href="{% url 'admin_panel:notifications' %}" title="Announcements"{% if current == 'admin_panel:notifications' %} aria-current="page"{% endif %}><i class="bi bi-megaphone" aria-hidden="true"></i><span class="sidebar-label">Announcements</span></a>
+  {% if user.is_superuser %}<a class="sidebar-link" href="{% url 'admin:index' %}" title="Django Admin"><i class="bi bi-shield-lock" aria-hidden="true"></i><span class="sidebar-label">Django Admin</span></a>{% endif %}
   {% else %}
   <div class="sidebar-title">My Space</div>
-  <a class="sidebar-link {% if current == 'dashboard:student' %}active{% endif %}" href="{% url 'dashboard:student' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
-  <a class="sidebar-link {% if current == 'items:create' and request.resolver_match.kwargs.kind == 'lost' %}active{% endif %}" href="{% url 'items:create' 'lost' %}"><i class="bi bi-plus-circle"></i>Report Lost Item</a>
-  <a class="sidebar-link {% if current == 'items:create' and request.resolver_match.kwargs.kind == 'found' %}active{% endif %}" href="{% url 'items:create' 'found' %}"><i class="bi bi-box2-heart"></i>Report Found Item</a>
-  <a class="sidebar-link {% if current == 'items:my_reports' %}active{% endif %}" href="{% url 'items:my_reports' %}"><i class="bi bi-journal-text"></i>My Reports</a>
-  <a class="sidebar-link {% if current == 'items:matches' %}active{% endif %}" href="{% url 'items:matches' %}"><i class="bi bi-stars"></i>Suggested Matches</a>
-  <a class="sidebar-link {% if current == 'claims:list' or current == 'claims:detail' %}active{% endif %}" href="{% url 'claims:list' %}"><i class="bi bi-patch-question"></i>My Claims</a>
-  <a class="sidebar-link {% if current == 'items:history' %}active{% endif %}" href="{% url 'items:history' %}"><i class="bi bi-clock-history"></i>Recovery History</a>
+  <a class="sidebar-link {% if current == 'dashboard:student' %}active{% endif %}" href="{% url 'dashboard:student' %}" title="Dashboard"{% if current == 'dashboard:student' %} aria-current="page"{% endif %}><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="sidebar-label">Dashboard</span></a>
+  <a class="sidebar-link {% if current == 'items:create' and request.resolver_match.kwargs.kind == 'lost' %}active{% endif %}" href="{% url 'items:create' 'lost' %}" title="Report Lost Item"{% if current == 'items:create' and request.resolver_match.kwargs.kind == 'lost' %} aria-current="page"{% endif %}><i class="bi bi-plus-circle" aria-hidden="true"></i><span class="sidebar-label">Report Lost Item</span></a>
+  <a class="sidebar-link {% if current == 'items:create' and request.resolver_match.kwargs.kind == 'found' %}active{% endif %}" href="{% url 'items:create' 'found' %}" title="Report Found Item"{% if current == 'items:create' and request.resolver_match.kwargs.kind == 'found' %} aria-current="page"{% endif %}><i class="bi bi-box2-heart" aria-hidden="true"></i><span class="sidebar-label">Report Found Item</span></a>
+  <a class="sidebar-link {% if current == 'items:my_reports' %}active{% endif %}" href="{% url 'items:my_reports' %}" title="My Reports"{% if current == 'items:my_reports' %} aria-current="page"{% endif %}><i class="bi bi-journal-text" aria-hidden="true"></i><span class="sidebar-label">My Reports</span></a>
+  <a class="sidebar-link {% if current == 'items:matches' %}active{% endif %}" href="{% url 'items:matches' %}" title="Suggested Matches"{% if current == 'items:matches' %} aria-current="page"{% endif %}><i class="bi bi-stars" aria-hidden="true"></i><span class="sidebar-label">Suggested Matches</span></a>
+  <a class="sidebar-link {% if current == 'claims:list' or current == 'claims:detail' %}active{% endif %}" href="{% url 'claims:list' %}" title="My Claims"{% if current == 'claims:list' or current == 'claims:detail' %} aria-current="page"{% endif %}><i class="bi bi-patch-question" aria-hidden="true"></i><span class="sidebar-label">My Claims</span></a>
+  <a class="sidebar-link {% if current == 'items:history' %}active{% endif %}" href="{% url 'items:history' %}" title="Recovery History"{% if current == 'items:history' %} aria-current="page"{% endif %}><i class="bi bi-clock-history" aria-hidden="true"></i><span class="sidebar-label">Recovery History</span></a>
   <div class="sidebar-title">Browse</div>
-  <a class="sidebar-link" href="{% url 'items:list' 'lost' %}"><i class="bi bi-search"></i>Lost Items</a>
-  <a class="sidebar-link" href="{% url 'items:list' 'found' %}"><i class="bi bi-box-seam"></i>Found Items</a>
+  <a class="sidebar-link {% if current == 'items:list' and request.resolver_match.kwargs.kind == 'lost' %}active{% endif %}" href="{% url 'items:list' 'lost' %}" title="Lost Items"{% if current == 'items:list' and request.resolver_match.kwargs.kind == 'lost' %} aria-current="page"{% endif %}><i class="bi bi-search" aria-hidden="true"></i><span class="sidebar-label">Lost Items</span></a>
+  <a class="sidebar-link {% if current == 'items:list' and request.resolver_match.kwargs.kind == 'found' %}active{% endif %}" href="{% url 'items:list' 'found' %}" title="Found Items"{% if current == 'items:list' and request.resolver_match.kwargs.kind == 'found' %} aria-current="page"{% endif %}><i class="bi bi-box-seam" aria-hidden="true"></i><span class="sidebar-label">Found Items</span></a>
   {% endif %}
   <div class="sidebar-title">Account</div>
-  <a class="sidebar-link {% if current == 'notifications:list' %}active{% endif %}" href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications{% if unread_notifications %}<span class="badge rounded-pill bg-danger">{{ unread_notifications }}</span>{% endif %}</a>
-  <a class="sidebar-link {% if current == 'accounts:profile' %}active{% endif %}" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i>Profile</a>
+  <a class="sidebar-link {% if current == 'notifications:list' %}active{% endif %}" href="{% url 'notifications:list' %}" title="Notifications"{% if current == 'notifications:list' %} aria-current="page"{% endif %}><i class="bi bi-bell" aria-hidden="true"></i><span class="sidebar-label">Notifications</span>{% if unread_notifications %}<span class="badge rounded-pill sidebar-badge" aria-hidden="true">{{ unread_notifications }}</span><span class="visually-hidden">{{ unread_notifications }} unread notifications</span>{% endif %}</a>
+  <a class="sidebar-link {% if current == 'accounts:profile' %}active{% endif %}" href="{% url 'accounts:profile' %}" title="Profile"{% if current == 'accounts:profile' %} aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i><span class="sidebar-label">Profile</span></a>
 </aside>
 {% endwith %}

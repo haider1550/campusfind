@@ -3,85 +3,163 @@
 {% block title %}{{ item.title }}{% endblock %}
 {% block content %}
 <div class="container">
-  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'items:list' kind %}">{{ kind|title }} Items</a></li><li class="breadcrumb-item active">{{ item.title }}</li></ol></nav>
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'items:list' kind %}">{{ kind|title }} Items</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+    </ol>
+  </nav>
 
   {% if not item.is_public %}
-  <div class="alert alert-{% if item.approval_status == 'rejected' %}danger{% else %}warning{% endif %}">
-    <i class="bi bi-eye-slash me-1"></i>This report is <strong>{{ item.get_approval_status_display|lower }}</strong> and is only visible to you and administrators.
-    {% if item.admin_note %}<div class="small mt-1">Administrator note: {{ item.admin_note }}</div>{% endif %}
+  <div class="alert alert-{% if item.approval_status == 'rejected' %}danger{% else %}warning{% endif %} d-flex gap-2" role="alert">
+    <i class="bi bi-eye-slash flex-shrink-0 mt-1" aria-hidden="true"></i>
+    <div>
+      This report is <strong>{{ item.get_approval_status_display|lower }}</strong> and is only visible to you and administrators.
+      {% if item.admin_note %}<div class="small mt-1">Administrator note: {{ item.admin_note }}</div>{% endif %}
+    </div>
   </div>
   {% endif %}
 
   <div class="row g-4">
     <div class="col-lg-5">
-      <div class="card p-3 mb-3">
-        {% if item.image %}<img class="item-hero-img" src="{% url 'items:image' kind item.pk %}" alt="{{ item.title }}">
-        {% else %}<div class="item-thumb rounded" style="height:260px"><i class="bi {{ item.category.icon }}" style="font-size:5rem"></i></div>{% endif %}
-        {% if item.category.is_sensitive and item.image %}<div class="small text-muted mt-2"><i class="bi bi-lock me-1"></i>This category is sensitive: the photo is hidden from the public.</div>{% endif %}
+      <div class="card detail-gallery p-3 mb-3">
+        <div class="detail-image-frame">
+          <div class="detail-image-placeholder" aria-hidden="true">
+            <i class="bi {{ item.category.icon|default:'bi-box-seam' }}"></i>
+            <span>No photo provided</span>
+          </div>
+          {% if item.image %}
+          <img src="{% url 'items:image' kind item.pk %}" alt="{{ item.title }}">
+          {% endif %}
+        </div>
+        {% if item.category.is_sensitive and item.image %}
+        <div class="detail-sensitive-note">
+          <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
+          <span>This category is sensitive: the photo is hidden from the public.</span>
+        </div>
+        {% endif %}
       </div>
-      <div class="card p-3 text-center">
-        <h6 class="mb-3"><i class="bi bi-qr-code me-1"></i>Report QR code</h6>
-        <img src="{% url 'items:qr' kind item.pk %}" alt="QR code for this report" style="max-width:190px" class="mx-auto">
+
+      <div class="card qr-card p-3">
+        <h2 class="h6 mb-3"><i class="bi bi-qr-code me-1" aria-hidden="true"></i>Report QR code</h2>
+        <div class="qr-frame">
+          <img src="{% url 'items:qr' kind item.pk %}" alt="QR code linking to this report">
+        </div>
         <div class="small text-muted mt-2">Scan to open this public page. It contains no private information.</div>
-        <a class="btn btn-sm btn-outline-primary mt-2" href="{% url 'items:qr' kind item.pk %}?download=1"><i class="bi bi-download me-1"></i>Download QR</a>
+        <a class="btn btn-sm btn-outline-primary mt-2" href="{% url 'items:qr' kind item.pk %}?download=1"><i class="bi bi-download me-1" aria-hidden="true"></i>Download QR</a>
       </div>
     </div>
 
     <div class="col-lg-7">
       <div class="card p-4 mb-3">
         <div class="d-flex flex-wrap gap-2 mb-2">
-          <span class="badge text-bg-{% if kind == 'lost' %}dark{% else %}warning{% endif %}">{{ kind|title }}</span>
-          <span class="badge {{ item.status|badge_class }}">{{ item.get_status_display }}</span>
-          <span class="badge text-bg-light border"><i class="bi {{ item.category.icon }} me-1"></i>{{ item.category.name }}</span>
+          <span class="badge {% if kind == 'lost' %}badge-kind-lost{% else %}badge-kind-found{% endif %}">{{ kind|title }}</span>
+          {% include "includes/status_badge.html" with value=item.status label=item.get_status_display %}
+          <span class="badge badge-category"><i class="bi {{ item.category.icon|default:'bi-tag' }} me-1" aria-hidden="true"></i>{{ item.category.name }}</span>
         </div>
-        <h2 class="mb-3">{{ item.title }}</h2>
-        <dl class="row mb-3">
-          <dt class="col-sm-4 text-muted fw-medium">{% if kind == 'lost' %}Lost on{% else %}Found on{% endif %}</dt><dd class="col-sm-8">{{ item.event_date|date:"l, d F Y" }}</dd>
-          <dt class="col-sm-4 text-muted fw-medium">Location</dt><dd class="col-sm-8">{{ item.location.name }}{% if item.location.area %} <span class="text-muted">({{ item.location.area }})</span>{% endif %}</dd>
-          {% if kind == 'found' and item.currently_kept_at %}<dt class="col-sm-4 text-muted fw-medium">Currently kept at</dt><dd class="col-sm-8">{{ item.currently_kept_at }}</dd>{% endif %}
-          <dt class="col-sm-4 text-muted fw-medium">Reported</dt><dd class="col-sm-8">{{ item.created_at|date:"d M Y" }}</dd>
-          <dt class="col-sm-4 text-muted fw-medium">Description</dt><dd class="col-sm-8">{{ item.description|linebreaksbr }}</dd>
-        </dl>
+        <h1 class="detail-title">{{ item.title }}</h1>
+
+        <div class="detail-meta">
+          <div class="detail-meta-item">
+            <span class="detail-meta-label"><i class="bi bi-calendar-event" aria-hidden="true"></i>{% if kind == 'lost' %}Lost on{% else %}Found on{% endif %}</span>
+            <span class="detail-meta-value">{{ item.event_date|date:"l, d F Y" }}</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-meta-label"><i class="bi bi-geo-alt" aria-hidden="true"></i>Location</span>
+            <span class="detail-meta-value">{{ item.location.name }}{% if item.location.area %} <span class="fw-normal text-muted">({{ item.location.area }})</span>{% endif %}</span>
+          </div>
+          {% if kind == 'found' and item.currently_kept_at %}
+          <div class="detail-meta-item">
+            <span class="detail-meta-label"><i class="bi bi-box-seam" aria-hidden="true"></i>Currently kept at</span>
+            <span class="detail-meta-value">{{ item.currently_kept_at }}</span>
+          </div>
+          {% endif %}
+          <div class="detail-meta-item">
+            <span class="detail-meta-label"><i class="bi bi-clock-history" aria-hidden="true"></i>Reported</span>
+            <span class="detail-meta-value">{{ item.created_at|date:"d M Y" }}</span>
+          </div>
+        </div>
+
+        <h2 class="detail-section-title">Description</h2>
+        {% if item.description %}
+        <p class="detail-description">{{ item.description|linebreaksbr }}</p>
+        {% else %}
+        <p class="detail-description text-muted">No description provided.</p>
+        {% endif %}
 
         {% if show_private and item.identifying_details %}
-        <div class="alert alert-secondary"><div class="fw-semibold mb-1"><i class="bi bi-lock me-1"></i>Private identifying details</div>{{ item.identifying_details|linebreaksbr }}<div class="small text-muted mt-1">Only you and administrators can see this.</div></div>
+        <div class="private-note">
+          <div class="private-note-head"><i class="bi bi-lock" aria-hidden="true"></i>Private identifying details</div>
+          <div>{{ item.identifying_details|linebreaksbr }}</div>
+          <div class="small text-muted mt-1">Only you and administrators can see this.</div>
+        </div>
         {% endif %}
 
         {% if kind == 'found' and can_claim %}
+        <div class="claim-box">
+          <div class="claim-box-title"><i class="bi bi-patch-question me-1" aria-hidden="true"></i>Think this is yours?</div>
           {% if user.is_authenticated %}
-          <a href="{% url 'claims:create' item.pk %}" class="btn btn-accent btn-lg"><i class="bi bi-patch-question me-1"></i>This is mine, submit a claim</a>
+          <p class="claim-box-text">Submit a claim with a short explanation and proof of ownership. Campus staff review every claim before a handover.</p>
+          <a href="{% url 'claims:create' item.pk %}" class="btn btn-primary btn-lg"><i class="bi bi-patch-question me-1" aria-hidden="true"></i>Claim this item</a>
           {% else %}
-          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-lg">Log in to claim this item</a>
+          <p class="claim-box-text">Log in to your campus account to submit a claim for this item.</p>
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-lg"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in to claim this item</a>
           {% endif %}
+        </div>
         {% elif my_claim %}
-          <a href="{{ my_claim.get_absolute_url }}" class="btn btn-outline-primary"><i class="bi bi-eye me-1"></i>You have a claim: {{ my_claim.get_status_display }}</a>
+        <div class="claim-box">
+          <div class="claim-box-title"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Claim in progress</div>
+          <p class="claim-box-text">You already have a claim for this item. Current status: <strong>{{ my_claim.get_status_display }}</strong>.</p>
+          <a href="{{ my_claim.get_absolute_url }}" class="btn btn-outline-primary"><i class="bi bi-eye me-1" aria-hidden="true"></i>View my claim</a>
+        </div>
         {% endif %}
 
         {% if can_manage %}
         <div class="mt-3 d-flex gap-2">
-          <a href="{% url 'items:edit' kind item.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
-          <a href="{% url 'items:delete' kind item.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete</a>
+          <a href="{% url 'items:edit' kind item.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit report</a>
+          <a href="{% url 'items:delete' kind item.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1" aria-hidden="true"></i>Delete</a>
         </div>
         {% endif %}
       </div>
 
       {% if is_admin %}
-      <div class="card p-3 mb-3"><div class="d-flex justify-content-between align-items-center"><span class="text-muted small">Reporter: {{ item.reporter.display_name }} (@{{ item.reporter.username }})</span><a class="btn btn-sm btn-outline-primary" href="{% url 'admin_panel:items' kind %}">Manage {{ kind }} reports</a></div></div>
+      <div class="card p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="text-muted small"><i class="bi bi-person me-1" aria-hidden="true"></i>Reporter: {{ item.reporter.display_name }} (@{{ item.reporter.username }})</span>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_panel:items' kind %}">Manage {{ kind }} reports</a>
+        </div>
+      </div>
       {% endif %}
 
       {% if matches %}
-      <div class="card mb-3"><div class="card-header">Possible matches for this item</div>
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-stars me-1" aria-hidden="true"></i>Possible matches for this item</div>
         <div class="list-group list-group-flush">
-          {% for m in matches %}<a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{{ m.found_item.get_absolute_url }}"><span>{{ m.found_item.title }} <span class="text-muted small">&middot; {{ m.found_item.location.name }}</span></span><span class="badge {{ m.score|score_class }}">{{ m.score }}%</span></a>{% endfor %}
+          {% for m in matches %}
+          <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2" href="{{ m.found_item.get_absolute_url }}">
+            <span>{{ m.found_item.title }} <span class="text-muted small">&middot; {{ m.found_item.location.name }}</span></span>
+            <span class="badge {{ m.score|score_class }}">{{ m.score }}%</span>
+          </a>
+          {% endfor %}
         </div>
         <div class="card-footer small text-muted bg-transparent">Suggestions only, not proof of ownership.</div>
       </div>
       {% endif %}
 
       {% if history %}
-      <div class="card"><div class="card-header">Status history</div><div class="card-body"><ul class="timeline">
-        {% for h in history %}<li><div class="fw-semibold">{{ h.new_status|cut:"_"|title }}</div><div class="small text-muted">{{ h.note }} &middot; {{ h.created_at|date:"d M Y H:i" }}</div></li>{% endfor %}
-      </ul></div></div>
+      <div class="card">
+        <div class="card-header"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>Status history</div>
+        <div class="card-body">
+          <ul class="timeline mb-0">
+            {% for h in history %}
+            <li>
+              <div class="fw-semibold">{{ h.new_status|cut:"_"|title }}</div>
+              <div class="small text-muted">{{ h.note }}{% if h.note %} &middot; {% endif %}{{ h.created_at|date:"d M Y H:i" }}</div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
       {% endif %}
     </div>
   </div>

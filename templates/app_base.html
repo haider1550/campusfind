@@ -1,10 +1,19 @@
 {% extends "base.html" %}
 {% block shell %}
-<div class="app-shell">
+<div class="app-shell" id="appShell">
   {% include "includes/sidebar.html" %}
-  <main class="app-main">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+  <main id="main-content" class="app-main" tabindex="-1">
+    <div class="app-topbar">
+      <button class="btn btn-icon d-lg-none" id="sidebarToggle" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+      <button class="btn btn-icon d-none d-lg-inline-flex" id="sidebarCollapse" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" title="Collapse sidebar">
+        <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+      </button>
+      <span class="app-topbar-label">Workspace</span>
+    </div>
     <div class="container-fluid px-3 px-lg-4 py-4 fade-in">
-      {% include "includes/messages.html" %}
       {% block content %}{% endblock %}
     </div>
   </main>

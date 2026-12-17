@@ -1,15 +1,18 @@
 {% load item_extras %}
-<div class="card item-card h-100">
+<article class="card item-card h-100">
   <div class="item-thumb">
-    {% if item.image %}<img src="{% url 'items:image' item.kind item.pk %}" alt="{{ item.title }}" loading="lazy">
-    {% else %}<i class="bi {{ item.category.icon }}"></i>{% endif %}
-    <span class="badge {{ item.status|badge_class }}">{{ item.get_status_display }}</span>
+    <span class="item-thumb-placeholder" aria-hidden="true"><i class="bi {{ item.category.icon|default:'bi-box-seam' }}"></i></span>
+    {% if item.image %}
+    <img src="{% url 'items:image' item.kind item.pk %}" alt="{{ item.title }}" loading="lazy">
+    {% endif %}
+    <span class="badge item-kind-badge {% if item.kind == 'lost' %}badge-kind-lost{% else %}badge-kind-found{% endif %}">{% if item.kind == 'lost' %}Lost{% else %}Found{% endif %}</span>
+    {% include "includes/status_badge.html" with value=item.status label=item.get_status_display extra_class="item-status-badge" %}
   </div>
   <div class="card-body d-flex flex-column">
-    <span class="badge text-bg-light border align-self-start mb-2"><i class="bi {{ item.category.icon }} me-1"></i>{{ item.category.name }}</span>
-    <h5 class="card-title mb-2">{{ item.title }}</h5>
-    <div class="item-meta mb-1"><i class="bi bi-geo-alt"></i>{{ item.location.name }}</div>
-    <div class="item-meta mb-3"><i class="bi bi-calendar-event"></i>{{ item.event_date|date:"d M Y" }}</div>
-    <a href="{{ item.get_absolute_url }}" class="btn btn-outline-primary btn-sm mt-auto">View Details</a>
+    <span class="badge badge-category align-self-start mb-2"><i class="bi {{ item.category.icon|default:'bi-tag' }} me-1" aria-hidden="true"></i>{{ item.category.name }}</span>
+    <h5 class="card-title mb-2"><a class="item-title-link" href="{{ item.get_absolute_url }}">{{ item.title }}</a></h5>
+    <div class="item-meta mb-1"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ item.location.name }}</div>
+    <div class="item-meta mb-3"><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ item.event_date|date:"d M Y" }}</div>
+    <a href="{{ item.get_absolute_url }}" class="btn btn-outline-primary btn-sm mt-auto">View Details <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
   </div>
-</div>
+</article>

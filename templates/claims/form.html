@@ -1,26 +1,86 @@
 {% extends "app_base.html" %}
 {% block title %}Claim item{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Submit an ownership claim</h1></div>
+<div class="page-header">
+  <div>
+    <h1>Submit an ownership claim</h1>
+    <div class="page-subtitle">Tell us why this item is yours. Campus staff will compare your answers with the finder&rsquo;s private details.</div>
+  </div>
+  <a href="{{ found.get_absolute_url }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to item</a>
+</div>
+
 <div class="row g-4">
   <div class="col-lg-4">
-    <div class="card item-card">
-      <div class="item-thumb">{% if found.image %}<img src="{% url 'items:image' 'found' found.pk %}" alt="{{ found.title }}">{% else %}<i class="bi {{ found.category.icon }}"></i>{% endif %}</div>
-      <div class="card-body"><span class="badge text-bg-light border mb-2">{{ found.category.name }}</span><h5>{{ found.title }}</h5>
-        <div class="item-meta"><i class="bi bi-geo-alt"></i>{{ found.location.name }}</div>
-        <div class="item-meta"><i class="bi bi-calendar-event"></i>Found {{ found.found_date|date:"d M Y" }}</div></div>
+    <div class="card item-card h-100">
+      <div class="item-thumb">
+        <span class="item-thumb-placeholder" aria-hidden="true"><i class="bi {{ found.category.icon|default:'bi-box-seam' }}"></i></span>
+        {% if found.image %}<img src="{% url 'items:image' 'found' found.pk %}" alt="{{ found.title }}">{% endif %}
+        <span class="badge item-kind-badge badge-kind-found">Found</span>
+      </div>
+      <div class="card-body">
+        <span class="badge badge-category mb-2"><i class="bi {{ found.category.icon|default:'bi-tag' }} me-1" aria-hidden="true"></i>{{ found.category.name }}</span>
+        <h2 class="h5 mb-2"><a class="item-title-link" href="{{ found.get_absolute_url }}">{{ found.title }}</a></h2>
+        <div class="item-meta mb-1"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ found.location.name }}</div>
+        <div class="item-meta mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i>Found {{ found.found_date|date:"d M Y" }}</div>
+        {% if found.currently_kept_at %}<div class="item-meta"><i class="bi bi-box-seam" aria-hidden="true"></i>{{ found.currently_kept_at }}</div>{% endif %}
+      </div>
     </div>
   </div>
+
   <div class="col-lg-8">
-    <div class="alert alert-warning"><i class="bi bi-shield-exclamation me-1"></i>Be honest and specific. An administrator will compare your answers with the private details recorded by the finder. False claims may lead to account suspension.</div>
-    <div class="card p-4">
-      <form method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
-        {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
-        <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-send me-1"></i>Submit claim</button>
-        <a class="btn btn-outline-secondary" href="{{ found.get_absolute_url }}">Cancel</a>
-      </form>
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+      <i class="bi bi-shield-exclamation flex-shrink-0 mt-1" aria-hidden="true"></i>
+      <div>Be honest and specific. An administrator will compare your answers with the private details recorded by the finder. False claims may lead to account suspension.</div>
     </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger d-flex gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle flex-shrink-0 mt-1" aria-hidden="true"></i>
+        <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+      </div>
+      {% endif %}
+
+      <div class="card form-section mb-4">
+        <div class="card-header">
+          <span class="form-section-title"><span class="form-section-step" aria-hidden="true">1</span><i class="bi bi-link-45deg" aria-hidden="true"></i>Link a lost report</span>
+          <span class="form-section-meta">Optional</span>
+        </div>
+        <div class="card-body">
+          {% include "includes/form_field.html" with field=form.lost_item %}
+        </div>
+      </div>
+
+      <div class="card form-section mb-4">
+        <div class="card-header">
+          <span class="form-section-title"><span class="form-section-step" aria-hidden="true">2</span><i class="bi bi-chat-left-text" aria-hidden="true"></i>Your explanation</span>
+          <span class="form-section-meta">Why is this item yours?</span>
+        </div>
+        <div class="card-body">
+          {% include "includes/form_field.html" with field=form.explanation %}
+          {% include "includes/form_field.html" with field=form.private_details %}
+        </div>
+      </div>
+
+      <div class="card form-section mb-4">
+        <div class="card-header">
+          <span class="form-section-title"><span class="form-section-step" aria-hidden="true">3</span><i class="bi bi-paperclip" aria-hidden="true"></i>Evidence</span>
+          <span class="form-section-meta">Optional</span>
+        </div>
+        <div class="card-body">
+          {% include "includes/form_field.html" with field=form.evidence %}
+          <img id="evidencePreview" class="img-preview" alt="Preview of the selected evidence image">
+        </div>
+      </div>
+
+      <div class="card form-actions-card p-3">
+        <div class="form-actions">
+          <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-send me-1" aria-hidden="true"></i>Submit claim</button>
+          <a class="btn btn-outline-secondary" href="{{ found.get_absolute_url }}">Cancel</a>
+        </div>
+      </div>
+    </form>
   </div>
 </div>
 {% endblock %}

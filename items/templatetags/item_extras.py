@@ -3,9 +3,9 @@ from django import template
 register = template.Library()
 
 STATUS_CLASSES = {
-    "active": "text-bg-primary", "claimed": "text-bg-warning", "returned": "text-bg-success",
-    "pending": "text-bg-secondary", "under_review": "text-bg-info", "approved": "text-bg-success",
-    "rejected": "text-bg-danger",
+    "active": "status-active", "claimed": "status-claimed", "returned": "status-returned",
+    "pending": "status-pending", "under_review": "status-under_review", "approved": "status-approved",
+    "rejected": "status-rejected",
 }
 
 

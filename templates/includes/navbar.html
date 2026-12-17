@@ -1,41 +1,54 @@
 {% load static %}
-<nav class="navbar navbar-expand-lg navbar-dark cf-navbar">
+{% with current=request.resolver_match.view_name %}
+<nav class="navbar navbar-expand-lg navbar-dark cf-navbar" aria-label="Primary navigation">
   <div class="container-fluid px-3 px-lg-4">
-    {% if user.is_authenticated %}
-    <button class="btn btn-sm text-white d-lg-none me-2" id="sidebarToggle" type="button" aria-label="Toggle menu"><i class="bi bi-list fs-3"></i></button>
-    {% endif %}
-    <a class="navbar-brand" href="{% url 'dashboard:home' %}"><i class="bi bi-search-heart me-1"></i>Campus<span style="color:var(--cf-accent)">Find</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <a class="navbar-brand" href="{% url 'dashboard:home' %}">
+      <span class="brand-mark" aria-hidden="true"><i class="bi bi-search-heart"></i></span>
+      <span>Campus<span class="brand-accent">Find</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
-        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:home' %}">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'items:list' 'lost' %}">Lost Items</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'items:list' 'found' %}">Found Items</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:how_it_works' %}">How It Works</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:about' %}">About</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:contact' %}">Contact</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'dashboard:home' %}active{% endif %}" href="{% url 'dashboard:home' %}"{% if current == 'dashboard:home' %} aria-current="page"{% endif %}>Home</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'items:list' and request.resolver_match.kwargs.kind == 'lost' %}active{% endif %}" href="{% url 'items:list' 'lost' %}"{% if current == 'items:list' and request.resolver_match.kwargs.kind == 'lost' %} aria-current="page"{% endif %}>Lost Items</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'items:list' and request.resolver_match.kwargs.kind == 'found' %}active{% endif %}" href="{% url 'items:list' 'found' %}"{% if current == 'items:list' and request.resolver_match.kwargs.kind == 'found' %} aria-current="page"{% endif %}>Found Items</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'dashboard:how_it_works' %}active{% endif %}" href="{% url 'dashboard:how_it_works' %}"{% if current == 'dashboard:how_it_works' %} aria-current="page"{% endif %}>How It Works</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'dashboard:about' %}active{% endif %}" href="{% url 'dashboard:about' %}"{% if current == 'dashboard:about' %} aria-current="page"{% endif %}>About</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'dashboard:contact' %}active{% endif %}" href="{% url 'dashboard:contact' %}"{% if current == 'dashboard:contact' %} aria-current="page"{% endif %}>Contact</a></li>
       </ul>
       <ul class="navbar-nav align-items-lg-center gap-lg-2">
         {% if user.is_authenticated %}
-        <li class="nav-item position-relative">
-          <a class="nav-link" href="{% url 'notifications:list' %}" title="Notifications"><i class="bi bi-bell fs-5"></i>
-            {% if unread_notifications %}<span class="badge rounded-pill bg-danger notif-badge">{{ unread_notifications }}</span>{% endif %}
+        <li class="nav-item">
+          <a class="nav-link nav-icon-link position-relative" href="{% url 'notifications:list' %}" title="Notifications" aria-label="Notifications{% if unread_notifications %}: {{ unread_notifications }} unread{% endif %}">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            {% if unread_notifications %}<span class="notif-badge" aria-hidden="true">{{ unread_notifications }}</span>{% endif %}
           </a>
         </li>
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle me-1"></i>{{ user.display_name }}</a>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="{% url 'dashboard:redirect' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="user-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+            <span class="d-none d-xl-inline">{{ user.display_name }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="fw-semibold text-navy">{{ user.display_name }}</div>
+              <div class="small text-muted">{{ user.get_role_display }}</div>
+            </li>
+            <li><a class="dropdown-item" href="{% url 'dashboard:redirect' %}"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard</a></li>
+            <li><a class="dropdown-item d-flex align-items-center" href="{% url 'notifications:list' %}"><i class="bi bi-bell me-2" aria-hidden="true"></i><span>Notifications</span>{% if unread_notifications %}<span class="badge rounded-pill bg-danger ms-auto">{{ unread_notifications }}</span>{% endif %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2" aria-hidden="true"></i>My Profile</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></form></li>
+            <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Logout</button></form></li>
           </ul>
         </li>
         {% else %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Login</a></li>
+        <li class="nav-item"><a class="nav-link {% if current == 'accounts:login' %}active{% endif %}" href="{% url 'accounts:login' %}"{% if current == 'accounts:login' %} aria-current="page"{% endif %}>Login</a></li>
         <li class="nav-item"><a class="btn btn-accent btn-sm px-3" href="{% url 'accounts:register' %}">Register</a></li>
         {% endif %}
       </ul>
     </div>
   </div>
 </nav>
+{% endwith %}

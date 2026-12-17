@@ -1,12 +1,58 @@
 {% extends "app_base.html" %}
 {% block title %}Announcements{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Announcements</h1></div>
+<div class="page-header">
+  <div>
+    <h1>Announcements</h1>
+    <div class="page-subtitle">Send a campus-wide announcement to every active student.</div>
+  </div>
+</div>
+
 <div class="row g-4">
-  <div class="col-lg-5"><div class="card p-4"><h5>Send to all active students</h5>
-    <form method="post" novalidate>{% csrf_token %}{% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
-      <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-megaphone me-1"></i>Send announcement</button></form></div></div>
-  <div class="col-lg-7"><div class="card"><div class="card-header">Recently sent</div>
-    <ul class="list-group list-group-flush">{% for a in sent %}<li class="list-group-item"><div class="fw-semibold">{{ a.title }}</div><div class="small text-muted">{{ a.message|truncatechars:120 }}</div><div class="small text-muted">{{ a.n }} recipients &middot; {{ a.last|date:"d M Y H:i" }}</div></li>{% empty %}<li class="list-group-item text-muted">No announcements sent yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-megaphone" aria-hidden="true"></i>Send announcement</span>
+      </div>
+      <div class="card-body">
+        <p class="form-note mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>The message is delivered instantly to all active student accounts.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+          <button class="btn btn-primary w-100 js-loading" type="submit"><i class="bi bi-megaphone me-1" aria-hidden="true"></i>Send announcement</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-clock-history" aria-hidden="true"></i>Recently sent</span>
+        <span class="dash-card-meta">Last 10 announcements</span>
+      </div>
+      {% if sent %}
+      <ul class="list-group list-group-flush">
+        {% for a in sent %}
+        <li class="list-group-item px-3 py-3">
+          <div class="d-flex align-items-start gap-3">
+            <span class="history-icon tone-blue" aria-hidden="true"><i class="bi bi-megaphone"></i></span>
+            <div class="min-w-0 flex-grow-1">
+              <div class="fw-semibold">{{ a.title }}</div>
+              <p class="small text-muted mb-2">{{ a.message|truncatechars:120 }}</p>
+              <div class="small text-muted d-flex flex-wrap gap-3">
+                <span><i class="bi bi-people me-1" aria-hidden="true"></i>{{ a.n }} recipient{{ a.n|pluralize }}</span>
+                <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ a.last|date:"d M Y H:i" }}</span>
+              </div>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="admin-list-empty"><i class="bi bi-megaphone" aria-hidden="true"></i><span>No announcements sent yet.</span></div>
+      {% endif %}
+    </div>
+  </div>
 </div>
 {% endblock %}

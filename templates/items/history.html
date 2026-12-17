@@ -1,18 +1,88 @@
 {% extends "app_base.html" %}
 {% block title %}Recovery History{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Recovery History</h1></div>
-<div class="card mb-4"><div class="card-header">Items I got back</div>
-  {% for h in handovers %}
-  <div class="notif-item"><i class="bi bi-trophy"></i><div><div class="fw-semibold">{{ h.claim.found_item.title }}</div><div class="small text-muted">Handed over on {{ h.handed_over_at|date:"d M Y" }}</div></div></div>
-  {% empty %}<div class="p-3">{% include "includes/empty_state.html" with icon="bi-trophy" title="No recovered items yet" text="Recovered items will be listed here after a verified handover." %}</div>{% endfor %}
+<div class="page-header">
+  <div>
+    <h1>Recovery History</h1>
+    <div class="page-subtitle">A record of items returned to you and items you helped return.</div>
+  </div>
 </div>
-<div class="card mb-4"><div class="card-header">My lost reports marked as recovered</div>
-  {% for i in recovered_lost %}<div class="notif-item"><i class="bi bi-check2-circle"></i><div><a class="fw-semibold" href="{{ i.get_absolute_url }}">{{ i.title }}</a><div class="small text-muted">{{ i.location.name }} &middot; lost {{ i.lost_date|date:"d M Y" }}</div></div></div>
-  {% empty %}<div class="p-3 text-muted small">None yet.</div>{% endfor %}
-</div>
-<div class="card"><div class="card-header">Items I found that were returned to their owners</div>
-  {% for i in helped %}<div class="notif-item"><i class="bi bi-heart"></i><div><a class="fw-semibold" href="{{ i.get_absolute_url }}">{{ i.title }}</a><div class="small text-muted">Thank you for helping a fellow student!</div></div></div>
-  {% empty %}<div class="p-3 text-muted small">None yet.</div>{% endfor %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-trophy" aria-hidden="true"></i>Items I got back</span>
+        <span class="badge rounded-pill tab-count">{{ handovers|length }}</span>
+      </div>
+      {% if handovers %}
+      <ul class="list-unstyled m-0">
+        {% for h in handovers %}
+        <li class="history-row">
+          <span class="history-icon tone-green" aria-hidden="true"><i class="bi bi-trophy"></i></span>
+          <div class="flex-grow-1 min-w-0">
+            <a class="history-title" href="{{ h.claim.found_item.get_absolute_url }}">{{ h.claim.found_item.title }}</a>
+            <div class="history-meta">Handed over on {{ h.handed_over_at|date:"d M Y" }}</div>
+            <div class="history-links"><a href="{{ h.claim.get_absolute_url }}">View claim #{{ h.claim.pk }}</a></div>
+          </div>
+          {% include "includes/status_badge.html" with value="returned" label="Handed over" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% include "includes/empty_state.html" with icon="bi-trophy" title="No recovered items yet" text="Recovered items will be listed here after a verified handover." %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-check2-circle" aria-hidden="true"></i>My lost reports marked as recovered</span>
+        <span class="badge rounded-pill tab-count">{{ recovered_lost|length }}</span>
+      </div>
+      {% if recovered_lost %}
+      <ul class="list-unstyled m-0">
+        {% for i in recovered_lost %}
+        <li class="history-row">
+          <span class="history-icon tone-teal" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+          <div class="flex-grow-1 min-w-0">
+            <a class="history-title" href="{{ i.get_absolute_url }}">{{ i.title }}</a>
+            <div class="history-meta">{{ i.location.name }} &middot; lost {{ i.lost_date|date:"d M Y" }}</div>
+          </div>
+          {% include "includes/status_badge.html" with value="returned" label="Returned" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% include "includes/empty_state.html" with icon="bi-check2-circle" title="No recovered lost reports" text="Lost reports marked as recovered will appear here." %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-heart" aria-hidden="true"></i>Items I found that were returned to their owners</span>
+        <span class="badge rounded-pill tab-count">{{ helped|length }}</span>
+      </div>
+      {% if helped %}
+      <ul class="list-unstyled m-0">
+        {% for i in helped %}
+        <li class="history-row">
+          <span class="history-icon tone-blue" aria-hidden="true"><i class="bi bi-heart"></i></span>
+          <div class="flex-grow-1 min-w-0">
+            <a class="history-title" href="{{ i.get_absolute_url }}">{{ i.title }}</a>
+            <div class="history-meta">Thank you for helping a fellow student!</div>
+          </div>
+          {% include "includes/status_badge.html" with value="returned" label="Returned" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% include "includes/empty_state.html" with icon="bi-heart" title="No returned found items yet" text="Items you found and returned to their owners will appear here." %}
+      {% endif %}
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -1,14 +1,61 @@
 {% extends "app_base.html" %}
 {% block title %}{{ cfg.title }}{% endblock %}
 {% block content %}
-<div class="page-header"><h1>{{ cfg.title }}</h1><a class="btn btn-primary" href="{% url 'admin_panel:catalog_new' slug %}"><i class="bi bi-plus-lg me-1"></i>Add {{ cfg.singular }}</a></div>
-<div class="card table-card"><div class="table-responsive"><table class="table align-middle mb-0">
-  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Reports using it</th><th></th></tr></thead>
-  <tbody>{% for r in rows %}
-    <tr>{% for c in r.cells %}<td>{% if c == True %}<span class="badge text-bg-warning">Yes</span>{% elif c == False %}<span class="text-muted">No</span>{% else %}{{ c|default:"-" }}{% endif %}</td>{% endfor %}
-      <td>{{ r.uses }}</td>
-      <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'admin_panel:catalog_edit' slug r.obj.pk %}">Edit</a>
-        <form class="d-inline" method="post" action="{% url 'admin_panel:catalog_delete' slug r.obj.pk %}" data-confirm="Delete this {{ cfg.singular }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
-  {% empty %}<tr><td colspan="9">{% include "includes/empty_state.html" with icon="bi-tags" title="Nothing here yet" %}</td></tr>{% endfor %}</tbody>
-</table></div></div>
+{% url 'admin_panel:catalog_new' slug as add_url %}
+<div class="page-header">
+  <div>
+    <h1>{{ cfg.title }}</h1>
+    <div class="page-subtitle">Manage the {{ cfg.singular }} options available when students create a report.</div>
+  </div>
+  <a class="btn btn-primary" href="{{ add_url }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add {{ cfg.singular }}</a>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          {% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}
+          <th scope="col">Reports using it</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          {% for c in r.cells %}
+          <td>
+            {% if c == True %}
+            <span class="badge status-badge status-approved"><i class="bi bi-check2" aria-hidden="true"></i>Yes</span>
+            {% elif c == False %}
+            <span class="text-muted">No</span>
+            {% else %}
+            {{ c|default:"-" }}
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td><span class="badge rounded-pill tab-count">{{ r.uses }}</span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_panel:catalog_edit' slug r.obj.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</a>
+            <form class="d-inline" method="post" action="{% url 'admin_panel:catalog_delete' slug r.obj.pk %}" data-confirm="Delete this {{ cfg.singular }}?" data-confirm-title="Delete {{ cfg.singular }}" data-confirm-ok="Delete" data-confirm-variant="danger">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1" aria-hidden="true"></i>Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="{{ headers|length|add:2 }}">
+            {% if slug == 'locations' %}
+            {% include "includes/empty_state.html" with icon="bi-geo-alt" title="Nothing here yet" text="Add a new location using the button above." %}
+            {% else %}
+            {% include "includes/empty_state.html" with icon="bi-tags" title="Nothing here yet" text="Add a new category using the button above." %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

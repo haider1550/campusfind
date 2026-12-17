@@ -2,24 +2,97 @@
 {% load item_extras %}
 {% block title %}Claim #{{ claim.pk }}{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Claim #{{ claim.pk }}</h1><span class="badge fs-6 {{ claim.status|badge_class }}">{{ claim.get_status_display }}</span></div>
+<div class="page-header">
+  <div>
+    <h1>Claim #{{ claim.pk }}</h1>
+    <div class="page-subtitle">Track the review of your ownership claim.</div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    {% include "includes/status_badge.html" with value=claim.status label=claim.get_status_display extra_class="fs-6" %}
+    <a href="{% url 'claims:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>My claims</a>
+  </div>
+</div>
+
 <div class="row g-4">
   <div class="col-lg-8">
-    <div class="card p-4 mb-4">
-      <h5>Item: <a href="{{ claim.found_item.get_absolute_url }}">{{ claim.found_item.title }}</a></h5>
-      {% if claim.lost_item %}<p class="text-muted small">Linked to your lost report: <a href="{{ claim.lost_item.get_absolute_url }}">{{ claim.lost_item.title }}</a></p>{% endif %}
-      <h6 class="mt-3">Your explanation</h6><p>{{ claim.explanation|linebreaksbr }}</p>
-      <h6>Private identifying information</h6><p>{{ claim.private_details|linebreaksbr }}</p>
-      {% if claim.evidence %}<h6>Evidence</h6><a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'claims:evidence' claim.pk %}"><i class="bi bi-paperclip me-1"></i>View uploaded evidence</a>{% endif %}
+    <div class="card mb-4">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-box-seam" aria-hidden="true"></i>Item you claimed</span>
+        <a class="dash-card-link" href="{{ claim.found_item.get_absolute_url }}">View item <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="card-body">
+        <h2 class="h5 mb-1"><a class="item-title-link" href="{{ claim.found_item.get_absolute_url }}">{{ claim.found_item.title }}</a></h2>
+        {% if claim.lost_item %}<p class="text-muted small mb-0">Linked to your lost report: <a href="{{ claim.lost_item.get_absolute_url }}">{{ claim.lost_item.title }}</a></p>{% endif %}
+      </div>
     </div>
-    {% if claim.admin_notes %}<div class="alert alert-{% if claim.status == 'rejected' %}danger{% else %}success{% endif %}"><div class="fw-semibold mb-1">Administrator notes</div>{{ claim.admin_notes|linebreaksbr }}</div>{% endif %}
-    {% if claim.status == 'approved' and not claim.has_handover %}<div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>Your claim was approved. Please visit the campus administration office with your student ID to collect the item.</div>{% endif %}
-    {% if claim.has_handover %}<div class="alert alert-success"><i class="bi bi-trophy me-1"></i>This item was handed over on {{ claim.handover.handed_over_at|date:"d M Y H:i" }}. Recovery complete!</div>{% endif %}
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Your claim</span>
+      </div>
+      <div class="card-body">
+        <h3 class="detail-section-title">Your explanation</h3>
+        <p class="detail-description">{{ claim.explanation|linebreaksbr }}</p>
+
+        <div class="private-note">
+          <div class="private-note-head"><i class="bi bi-lock" aria-hidden="true"></i>Private identifying information</div>
+          <div>{{ claim.private_details|linebreaksbr }}</div>
+          <div class="small text-muted mt-1">Only you and administrators can see this.
+          </div>
+        </div>
+
+        {% if claim.evidence %}
+        <h3 class="detail-section-title">Evidence</h3>
+        <a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer" href="{% url 'claims:evidence' claim.pk %}"><i class="bi bi-paperclip me-1" aria-hidden="true"></i>View uploaded evidence</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if claim.admin_notes %}
+    <div class="alert alert-{% if claim.status == 'rejected' %}danger{% else %}success{% endif %} d-flex gap-2" role="alert">
+      <i class="bi bi-info-circle flex-shrink-0 mt-1" aria-hidden="true"></i>
+      <div><div class="fw-semibold mb-1">Administrator notes</div>{{ claim.admin_notes|linebreaksbr }}</div>
+    </div>
+    {% endif %}
+
+    {% if claim.status == 'approved' and not claim.has_handover %}
+    <div class="alert alert-success d-flex gap-2" role="alert">
+      <i class="bi bi-check-circle flex-shrink-0 mt-1" aria-hidden="true"></i>
+      <div>Your claim was approved. Please visit the campus administration office with your student ID to collect the item.</div>
+    </div>
+    {% endif %}
+
+    {% if claim.has_handover %}
+    <div class="alert alert-success d-flex gap-2" role="alert">
+      <i class="bi bi-trophy flex-shrink-0 mt-1" aria-hidden="true"></i>
+      <div>This item was handed over on {{ claim.handover.handed_over_at|date:"d M Y H:i" }}. Recovery complete!</div>
+    </div>
+    {% endif %}
   </div>
+
   <div class="col-lg-4">
-    <div class="card"><div class="card-header">Progress</div><div class="card-body"><ul class="timeline">
-      {% for h in history %}<li><div class="fw-semibold">{{ h.new_status|cut:"_"|title }}</div><div class="small text-muted">{{ h.note }}<br>{{ h.created_at|date:"d M Y H:i" }}</div></li>{% empty %}<li>Submitted</li>{% endfor %}
-    </ul></div></div>
+    <div class="card">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-signpost-split" aria-hidden="true"></i>Progress</span>
+      </div>
+      <div class="card-body">
+        <ul class="timeline mb-0">
+          {% for h in history %}
+          <li>
+            <div class="fw-semibold">{{ h.new_status|cut:"_"|title }}</div>
+            <div class="small text-muted">{{ h.note }}</div>
+            <div class="small text-muted">{{ h.created_at|date:"d M Y H:i" }}</div>
+          </li>
+          {% empty %}
+          <li>
+            <div class="fw-semibold">Submitted</div>
+            <div class="small text-muted">{{ claim.created_at|date:"d M Y H:i" }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="form-note mt-3"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Only you and campus administrators can view this claim and its evidence.</span></div>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

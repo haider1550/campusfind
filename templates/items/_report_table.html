@@ -1,23 +1,47 @@
-{% load item_extras %}
+{% url 'items:create' kind as create_url %}
 <div class="card table-card">
   {% if rows %}
-  <div class="table-responsive"><table class="table align-middle mb-0">
-    <thead><tr><th>Item</th><th>Category</th><th>Date</th><th>Approval</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for item in rows %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Category</th>
+          <th scope="col">Date</th>
+          <th scope="col">Approval</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in rows %}
       <tr>
-        <td><a class="fw-semibold text-decoration-none" href="{{ item.get_absolute_url }}">{{ item.title }}</a><div class="small text-muted">{{ item.location.name }}</div></td>
-        <td>{{ item.category.name }}</td>
-        <td>{{ item.event_date|date:"d M Y" }}</td>
-        <td><span class="badge {{ item.approval_status|badge_class }}">{{ item.get_approval_status_display }}</span></td>
-        <td><span class="badge {{ item.status|badge_class }}">{{ item.get_status_display }}</span></td>
+        <td>
+          <div class="report-item">
+            <span class="report-thumb" aria-hidden="true">
+              <i class="bi {{ item.category.icon|default:'bi-box-seam' }}"></i>
+              {% if item.image %}<img src="{% url 'items:image' kind item.pk %}" alt="" loading="lazy">{% endif %}
+            </span>
+            <span class="min-w-0">
+              <a class="report-title" href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+              <span class="report-sub"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ item.location.name }}</span>
+            </span>
+          </div>
+        </td>
+        <td><span class="badge badge-category"><i class="bi {{ item.category.icon|default:'bi-tag' }} me-1" aria-hidden="true"></i>{{ item.category.name }}</span></td>
+        <td class="text-nowrap">{{ item.event_date|date:"d M Y" }}</td>
+        <td>{% include "includes/status_badge.html" with value=item.approval_status label=item.get_approval_status_display %}</td>
+        <td>{% include "includes/status_badge.html" with value=item.status label=item.get_status_display %}</td>
         <td class="text-end text-nowrap">
           <a class="btn btn-sm btn-outline-primary" href="{{ item.get_absolute_url }}">View</a>
           {% if item.status == 'active' %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'items:edit' kind item.pk %}">Edit</a>{% endif %}
         </td>
       </tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  {% else %}{% include "includes/empty_state.html" with icon="bi-journal" title="No reports yet" text="Reports you submit will be listed here." label="Create a report" %}{% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {% include "includes/empty_state.html" with icon="bi-journal" title="No reports yet" text="Reports you submit will be listed here." url=create_url label="Create a report" %}
+  {% endif %}
 </div>

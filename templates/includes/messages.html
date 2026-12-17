@@ -1,9 +1,17 @@
 {% if messages %}
-<div class="mb-3">
+<div class="toast-container cf-toast-stack" aria-live="polite" aria-atomic="true">
   {% for message in messages %}
-  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show {% if message.level < 30 %}auto-dismiss{% endif %}" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  <div class="toast cf-toast show {% if message.level_tag == 'success' %}cf-toast-success{% elif message.level_tag == 'error' or message.level_tag == 'danger' %}cf-toast-danger{% elif message.level_tag == 'warning' %}cf-toast-warning{% else %}cf-toast-info{% endif %}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="{% if message.level < 30 %}true{% else %}false{% endif %}" data-bs-delay="6000">
+    <div class="d-flex align-items-start">
+      <div class="toast-body d-flex align-items-start gap-2">
+        {% if message.level_tag == 'success' %}<i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        {% elif message.level_tag == 'error' or message.level_tag == 'danger' %}<i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        {% elif message.level_tag == 'warning' %}<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        {% else %}<i class="bi bi-info-circle-fill" aria-hidden="true"></i>{% endif %}
+        <span>{{ message }}</span>
+      </div>
+      <button type="button" class="btn-close me-2 mt-2" data-bs-dismiss="toast" aria-label="Close notification"></button>
+    </div>
   </div>
   {% endfor %}
 </div>

@@ -1,30 +1,91 @@
 {% extends "base.html" %}
 {% block title %}{{ kind|title }} Items{% endblock %}
 {% block content %}
-<div class="container">
-  <div class="page-header">
-    <div><h1>{% if kind == 'lost' %}Lost Items{% else %}Found Items{% endif %}</h1><div class="text-muted">{{ total }} approved report{{ total|pluralize }}</div></div>
-    <a href="{% url 'items:create' kind %}" class="btn btn-accent"><i class="bi bi-plus-circle me-1"></i>Report {{ kind }} item</a>
+<section class="page-hero page-hero-sm">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div>
+        <span class="page-hero-eyebrow"><i class="bi bi-search" aria-hidden="true"></i>Browse reports</span>
+        <h1>{% if kind == 'lost' %}Lost Items{% else %}Found Items{% endif %}</h1>
+        <div class="browse-count mt-2"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{ total }} approved report{{ total|pluralize }}</div>
+      </div>
+      <a href="{% url 'items:create' kind %}" class="btn btn-light"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Report {{ kind }} item</a>
+    </div>
   </div>
-  <form method="get" class="card p-3 mb-4">
-    <div class="row g-2 align-items-end">
-      <div class="col-lg-4">{{ filter_form.q }}</div>
-      <div class="col-6 col-lg-2">{{ filter_form.category }}</div>
-      <div class="col-6 col-lg-2">{{ filter_form.location }}</div>
-      <div class="col-6 col-lg-2">{{ filter_form.status }}</div>
-      <div class="col-6 col-lg-2">{{ filter_form.sort }}</div>
-      <div class="col-6 col-lg-3"><label class="form-label small mb-0">From</label>{{ filter_form.date_from }}</div>
-      <div class="col-6 col-lg-3"><label class="form-label small mb-0">To</label>{{ filter_form.date_to }}</div>
-      <div class="col-12 col-lg-6 d-flex gap-2 justify-content-lg-end">
-        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>Apply</button>
-        <a class="btn btn-outline-secondary" href="{% url 'items:list' kind %}">Reset</a>
+</section>
+
+<div class="container">
+  <form method="get" class="card filter-bar mb-4" aria-label="Filter reports" data-list-loading="#itemsGrid" data-list-skeleton="#itemsSkeleton">
+    <div class="card-body">
+      <div class="filter-bar-head">
+        <span class="filter-bar-title"><i class="bi bi-sliders" aria-hidden="true"></i>Refine results</span>
+        <a class="filter-reset-link" href="{% url 'items:list' kind %}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reset filters</a>
+      </div>
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+          <label class="form-label" for="{{ filter_form.q.id_for_label }}">{{ filter_form.q.label }}</label>
+          <div class="filter-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            {{ filter_form.q }}
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label" for="{{ filter_form.category.id_for_label }}">{{ filter_form.category.label }}</label>
+          {{ filter_form.category }}
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label" for="{{ filter_form.location.id_for_label }}">{{ filter_form.location.label }}</label>
+          {{ filter_form.location }}
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label" for="{{ filter_form.status.id_for_label }}">{{ filter_form.status.label }}</label>
+          {{ filter_form.status }}
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label" for="{{ filter_form.sort.id_for_label }}">{{ filter_form.sort.label }}</label>
+          {{ filter_form.sort }}
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">From</label>
+          {{ filter_form.date_from }}
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">To</label>
+          {{ filter_form.date_to }}
+        </div>
+        <div class="col-12 col-lg-6 d-flex justify-content-lg-end">
+          <button class="btn btn-primary filter-apply" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filters</button>
+        </div>
       </div>
     </div>
   </form>
-  <div class="row g-4">
-    {% for item in page_obj %}<div class="col-sm-6 col-lg-4">{% include "includes/item_card.html" %}</div>
-    {% empty %}<div class="col-12 card">{% include "includes/empty_state.html" with icon="bi-search" title="No items match your search" text="Try different keywords or clear the filters." url=request.path label="Clear filters" %}</div>{% endfor %}
+
+  <div class="row g-4" id="itemsGrid">
+    {% for item in page_obj %}
+    <div class="col-sm-6 col-lg-4">{% include "includes/item_card.html" %}</div>
+    {% empty %}
+    <div class="col-12">
+      <div class="card">
+        {% include "includes/empty_state.html" with icon="bi-search" title="No items match your search" text="Try different keywords or clear the filters." url=request.path label="Clear filters" %}
+      </div>
+    </div>
+    {% endfor %}
   </div>
-  {% include "includes/pagination.html" %}
+
+  <div class="row g-4" id="itemsSkeleton" hidden aria-hidden="true">
+    <div class="col-sm-6 col-lg-4">
+      <div class="card h-100"><div class="skeleton skeleton-thumb"></div><div class="card-body"><div class="skeleton skeleton-line w-40"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w-60"></div></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <div class="card h-100"><div class="skeleton skeleton-thumb"></div><div class="card-body"><div class="skeleton skeleton-line w-40"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w-60"></div></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <div class="card h-100"><div class="skeleton skeleton-thumb"></div><div class="card-body"><div class="skeleton skeleton-line w-40"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w-60"></div></div></div>
+    </div>
+  </div>
+
+  <div data-list-nav="#itemsGrid" data-list-skeleton="#itemsSkeleton">
+    {% include "includes/pagination.html" %}
+  </div>
 </div>
 {% endblock %}

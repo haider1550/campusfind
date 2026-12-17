@@ -2,25 +2,99 @@
 {% load item_extras %}
 {% block title %}Manage {{ kind|title }} Items{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Manage {{ kind|title }} Items</h1>
-  <form class="d-flex gap-2" method="get">
-    <select name="approval" class="form-select"><option value="">All approvals</option>{% for v, l in approval_choices %}<option value="{{ v }}" {% if v == approval %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-    <input class="form-control" name="q" value="{{ q }}" placeholder="Search..."><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i></button></form></div>
-<div class="card table-card"><div class="table-responsive"><table class="table align-middle mb-0">
-  <thead><tr><th>Item</th><th>Reporter</th><th>Date</th><th>Approval</th><th>Status</th><th style="min-width:330px">Actions</th></tr></thead>
-  <tbody>{% for i in page_obj %}
-    <tr><td><a class="fw-semibold text-decoration-none" href="{{ i.get_absolute_url }}">{{ i.title }}</a><div class="small text-muted">{{ i.category.name }} &middot; {{ i.location.name }}</div></td>
-      <td>{{ i.reporter.display_name }}</td><td>{{ i.event_date|date:"d M Y" }}</td>
-      <td><span class="badge {{ i.approval_status|badge_class }}">{{ i.get_approval_status_display }}</span></td>
-      <td><span class="badge {{ i.status|badge_class }}">{{ i.get_status_display }}</span></td>
-      <td><form method="post" action="{% url 'admin_panel:item_action' kind i.pk %}" class="d-flex gap-1">{% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <input class="form-control form-control-sm" name="note" placeholder="Note (optional)">
-        {% if i.approval_status != 'approved' %}<button class="btn btn-sm btn-success" name="action" value="approve" type="submit" title="Approve"><i class="bi bi-check-lg"></i></button>{% endif %}
-        {% if i.approval_status != 'rejected' %}<button class="btn btn-sm btn-warning" name="action" value="reject" type="submit" title="Reject"><i class="bi bi-x-lg"></i></button>{% endif %}
-        <button class="btn btn-sm btn-outline-danger" name="action" value="remove" type="submit" title="Remove" onclick="return confirm('Remove this report permanently?')"><i class="bi bi-trash"></i></button>
-      </form></td></tr>
-  {% empty %}<tr><td colspan="6">{% include "includes/empty_state.html" with icon="bi-inbox" title="No reports found" %}</td></tr>{% endfor %}</tbody>
-</table></div></div>
+<div class="page-header">
+  <div>
+    <h1>Manage {{ kind|title }} Items</h1>
+    <div class="page-subtitle">{{ page_obj.paginator.count }} {{ kind }} report{{ page_obj.paginator.count|pluralize }} matching your filters.</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm {% if kind == 'lost' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'admin_panel:items' 'lost' %}"><i class="bi bi-search me-1" aria-hidden="true"></i>Lost reports</a>
+    <a class="btn btn-sm {% if kind == 'found' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'admin_panel:items' 'found' %}"><i class="bi bi-box2-heart me-1" aria-hidden="true"></i>Found reports</a>
+  </div>
+</div>
+
+<form method="get" class="card admin-toolbar mb-4" aria-label="Filter {{ kind }} reports">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="item-approval">Approval status</label>
+        <select id="item-approval" name="approval" class="form-select">
+          <option value="">All approvals</option>
+          {% for v, l in approval_choices %}<option value="{{ v }}"{% if v == approval %} selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-5">
+        <label class="form-label" for="item-search">Search</label>
+        <div class="filter-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="item-search" class="form-control" type="search" name="q" value="{{ q }}" placeholder="Item title or reporter username...">
+        </div>
+      </div>
+      <div class="col-12 col-md-3 d-flex flex-wrap gap-2">
+        <button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply</button>
+        <a class="btn btn-outline-secondary" href="{% url 'admin_panel:items' kind %}">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% url 'admin_panel:items' kind as reset_url %}
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Reporter</th>
+          <th scope="col">Date</th>
+          <th scope="col">Approval</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="admin-actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in page_obj %}
+        <tr>
+          <td>
+            <div class="report-item">
+              <span class="report-thumb" aria-hidden="true">
+                <i class="bi {{ i.category.icon|default:'bi-box-seam' }}"></i>
+                {% if i.image %}<img src="{% url 'items:image' kind i.pk %}" alt="" loading="lazy">{% endif %}
+              </span>
+              <span class="min-w-0">
+                <a class="report-title" href="{{ i.get_absolute_url }}">{{ i.title }}</a>
+                <span class="report-sub"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ i.location.name }}</span>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ i.reporter.display_name }}</div>
+            <div class="small text-muted">@{{ i.reporter.username }}</div>
+          </td>
+          <td class="text-nowrap">{{ i.event_date|date:"d M Y" }}</td>
+          <td>{% include "includes/status_badge.html" with value=i.approval_status label=i.get_approval_status_display %}</td>
+          <td>{% include "includes/status_badge.html" with value=i.status label=i.get_status_display %}</td>
+          <td>
+            <form method="post" action="{% url 'admin_panel:item_action' kind i.pk %}" class="admin-action-form d-flex flex-wrap align-items-center gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <input class="form-control form-control-sm" name="note" placeholder="Note (optional)" aria-label="Review note for {{ i.title }}">
+              {% if i.approval_status != 'approved' %}
+              <button class="btn btn-sm btn-success" name="action" value="approve" type="submit" title="Approve" aria-label="Approve {{ i.title }}" data-confirm="Approve and publish this report?" data-confirm-title="Approve report" data-confirm-ok="Approve" data-confirm-variant="success"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
+              {% endif %}
+              {% if i.approval_status != 'rejected' %}
+              <button class="btn btn-sm btn-warning" name="action" value="reject" type="submit" title="Reject" aria-label="Reject {{ i.title }}" data-confirm="Reject this report? The optional note will be shared with the reporter." data-confirm-title="Reject report" data-confirm-ok="Reject" data-confirm-variant="danger"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+              {% endif %}
+              <button class="btn btn-sm btn-outline-danger" name="action" value="remove" type="submit" title="Remove" aria-label="Remove {{ i.title }}" data-confirm="Remove this report permanently? This cannot be undone." data-confirm-title="Remove report" data-confirm-ok="Remove" data-confirm-variant="danger"><i class="bi bi-trash" aria-hidden="true"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">{% include "includes/empty_state.html" with icon="bi-inbox" title="No reports found" text="Try a different search or approval filter." url=reset_url label="Clear filters" %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% include "includes/pagination.html" with querystring="approval="|add:approval|add:"&q="|add:q %}
 {% endblock %}

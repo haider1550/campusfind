@@ -1,44 +1,125 @@
 {% extends "app_base.html" %}
 {% block title %}{% if editing %}Edit{% else %}Report{% endif %} {{ kind }} item{% endblock %}
 {% block content %}
-<div class="page-header"><h1>{% if editing %}Edit {{ kind }} report{% else %}Report a {{ kind }} item{% endif %}</h1></div>
-<div class="row g-4">
-  <div class="col-lg-8">
-    <div class="card p-4">
-      <form method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
-        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
-        <div class="row">
-          {% for field in form %}
-          <div class="{% if field.name == 'description' or field.name == 'identifying_details' or field.name == 'image' %}col-12{% else %}col-md-6{% endif %}">
-            {% include "includes/form_field.html" %}
-            {% if field.name == 'image' %}<img id="imgPreview" class="img-preview mb-3" alt="Preview">{% endif %}
-          </div>
-          {% endfor %}
-        </div>
-        <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-check2-circle me-1"></i>{% if editing %}Save changes{% else %}Submit report{% endif %}</button>
-        <a href="{% url 'items:my_reports' %}" class="btn btn-outline-secondary">Cancel</a>
-      </form>
+<div class="page-header">
+  <div>
+    <h1>{% if editing %}Edit {{ kind }} report{% else %}Report a {{ kind }} item{% endif %}</h1>
+    <div class="page-subtitle">
+      {% if editing %}
+        Update the details below. Saving an approved report sends it back for administrator review.
+      {% elif kind == 'lost' %}
+        Tell us what you lost, when and where. Clear details make matching faster.
+      {% else %}
+        Tell us what you found and where it is being kept. The owner will use these details to claim it.
+      {% endif %}
     </div>
   </div>
+  <a href="{% url 'items:my_reports' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>My reports</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger d-flex gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle flex-shrink-0 mt-1" aria-hidden="true"></i>
+        <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+      </div>
+      {% endif %}
+
+      <div class="card form-section mb-4">
+        <div class="card-header">
+          <span class="form-section-title"><span class="form-section-step" aria-hidden="true">1</span><i class="bi bi-card-text" aria-hidden="true"></i>Item details</span>
+          <span class="form-section-meta">Name, category and public description</span>
+        </div>
+        <div class="card-body">
+          <div class="row gx-3">
+            <div class="col-md-7">{% include "includes/form_field.html" with field=form.title %}</div>
+            <div class="col-md-5">{% include "includes/form_field.html" with field=form.category %}</div>
+            <div class="col-12">{% include "includes/form_field.html" with field=form.description %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card form-section mb-4">
+        <div class="card-header">
+          <span class="form-section-title"><span class="form-section-step" aria-hidden="true">2</span><i class="bi bi-geo-alt" aria-hidden="true"></i>When &amp; where</span>
+          <span class="form-section-meta">{% if kind == 'lost' %}When and where you lost it{% else %}When and where you found it{% endif %}</span>
+        </div>
+        <div class="card-body">
+          <div class="row gx-3">
+            <div class="col-md-6">
+              {% if kind == 'lost' %}{% include "includes/form_field.html" with field=form.lost_date %}
+              {% else %}{% include "includes/form_field.html" with field=form.found_date %}{% endif %}
+            </div>
+            <div class="col-md-6">{% include "includes/form_field.html" with field=form.location %}</div>
+            {% if kind == 'found' %}
+            <div class="col-12">{% include "includes/form_field.html" with field=form.currently_kept_at %}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card form-section mb-4">
+        <div class="card-header">
+          <span class="form-section-title"><span class="form-section-step" aria-hidden="true">3</span><i class="bi bi-camera" aria-hidden="true"></i>Photo &amp; private details</span>
+          <span class="form-section-meta">Optional, but helps verify ownership</span>
+        </div>
+        <div class="card-body">
+          <div class="row gx-3">
+            <div class="col-12">
+              {% include "includes/form_field.html" with field=form.image %}
+              <img id="imgPreview" class="img-preview{% if editing and item.image %} is-visible{% endif %}"{% if editing and item.image %} src="{% url 'items:image' kind item.pk %}"{% endif %} alt="Preview of the selected item photo">
+            </div>
+            <div class="col-12">{% include "includes/form_field.html" with field=form.identifying_details %}</div>
+          </div>
+          <div class="form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Private identifying details are never shown on the public item page. Only you and campus administrators can read them.</span></div>
+        </div>
+      </div>
+
+      <div class="card form-actions-card p-3">
+        <div class="form-actions">
+          <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{% if editing %}Save changes{% else %}Submit report{% endif %}</button>
+          <a href="{% url 'items:my_reports' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div class="col-lg-4">
-    <div class="card p-4">
-      <h5><i class="bi bi-shield-check text-primary me-2"></i>Safety tips</h5>
-      <ul class="small text-muted ps-3 mb-0">
-        <li>Do not write ID numbers or phone numbers in the public description.</li>
-        <li>Keep one or two secret details (scratches, serial number) in the <strong>private</strong> field to prove ownership later.</li>
-        <li>Photos of ID cards and documents are hidden from the public automatically.</li>
-        <li>New reports appear publicly after an administrator approves them.</li>
-      </ul>
+    <div class="card mb-4">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-shield-check" aria-hidden="true"></i>Safety &amp; privacy tips</span>
+      </div>
+      <div class="card-body">
+        <ul class="info-list">
+          <li><i class="bi bi-eye-slash" aria-hidden="true"></i><span>Never write ID numbers, card numbers or phone numbers in the public description.</span></li>
+          <li><i class="bi bi-key" aria-hidden="true"></i><span>Keep one or two secret details (a scratch, serial number or sticker) in the private field to prove ownership later.</span></li>
+          <li><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Photos in sensitive categories such as ID cards are hidden from the public automatically.</span></li>
+          <li><i class="bi bi-patch-check" aria-hidden="true"></i><span>New reports appear publicly only after an administrator approves them.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-signpost-split" aria-hidden="true"></i>What happens next?</span>
+      </div>
+      <div class="card-body">
+        <ol class="next-steps">
+          <li><span class="next-step-num" aria-hidden="true">1</span><div><strong>You submit the report</strong><small>It stays private while it waits for review.</small></div></li>
+          <li><span class="next-step-num" aria-hidden="true">2</span><div><strong>An administrator reviews it</strong><small>Approved reports appear on the public browse page.</small></div></li>
+          <li><span class="next-step-num" aria-hidden="true">3</span><div><strong>Matches and claims begin</strong><small>Found items can be claimed and verified by staff.</small></div></li>
+        </ol>
+        {% if editing %}
+        <div class="form-note mt-3"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Saving changes to an approved report sends it back for administrator approval.</span></div>
+        {% endif %}
+        {% if kind == 'found' %}
+        <div class="form-note mt-3"><i class="bi bi-box-seam" aria-hidden="true"></i><span>Keep the item safe and bring it to the campus lost &amp; found desk if asked.</span></div>
+        {% endif %}
+      </div>
     </div>
   </div>
 </div>
-{% endblock %}
-{% block scripts %}
-<script>
-  (function () {
-    var input = document.querySelector("input[type=file]");
-    if (input) { input.setAttribute("data-preview", "#imgPreview"); }
-  })();
-</script>
 {% endblock %}

@@ -2,17 +2,73 @@
 {% load item_extras %}
 {% block title %}Manage Claims{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Ownership Claims</h1>
-  <form class="d-flex gap-2" method="get">
-    <select name="status" class="form-select"><option value="">All statuses</option>{% for v, l in status_choices %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-    <input class="form-control" name="q" value="{{ q }}" placeholder="Search..."><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i></button></form></div>
-<div class="card table-card"><div class="table-responsive"><table class="table align-middle mb-0">
-  <thead><tr><th>#</th><th>Found item</th><th>Claimant</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
-  <tbody>{% for c in page_obj %}
-    <tr><td>{{ c.pk }}</td><td class="fw-semibold">{{ c.found_item.title }}</td><td>{{ c.claimant.display_name }}</td><td>{{ c.created_at|date:"d M Y" }}</td>
-      <td><span class="badge {{ c.status|badge_class }}">{{ c.get_status_display }}</span></td>
-      <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'admin_panel:claim_review' c.pk %}">Review</a></td></tr>
-  {% empty %}<tr><td colspan="6">{% include "includes/empty_state.html" with icon="bi-inbox" title="No claims found" %}</td></tr>{% endfor %}</tbody>
-</table></div></div>
+<div class="page-header">
+  <div>
+    <h1>Ownership Claims</h1>
+    <div class="page-subtitle">{{ page_obj.paginator.count }} claim{{ page_obj.paginator.count|pluralize }} matching your filters.</div>
+  </div>
+</div>
+
+<form method="get" class="card admin-toolbar mb-4" aria-label="Filter claims">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="claim-status">Status</label>
+        <select id="claim-status" name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for v, l in status_choices %}<option value="{{ v }}"{% if v == status %} selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-5">
+        <label class="form-label" for="claim-search">Search</label>
+        <div class="filter-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="claim-search" class="form-control" type="search" name="q" value="{{ q }}" placeholder="Found item or claimant username...">
+        </div>
+      </div>
+      <div class="col-12 col-md-3 d-flex flex-wrap gap-2">
+        <button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply</button>
+        <a class="btn btn-outline-secondary" href="{% url 'admin_panel:claims' %}">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Found item</th>
+          <th scope="col">Claimant</th>
+          <th scope="col">Submitted</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in page_obj %}
+        <tr>
+          <td class="text-muted">#{{ c.pk }}</td>
+          <td>
+            <a class="report-title" href="{% url 'admin_panel:claim_review' c.pk %}">{{ c.found_item.title }}</a>
+            {% if c.lost_item %}<span class="report-sub"><i class="bi bi-link-45deg" aria-hidden="true"></i>Linked lost: {{ c.lost_item.title }}</span>{% endif %}
+          </td>
+          <td>
+            <div class="fw-semibold">{{ c.claimant.display_name }}</div>
+            <div class="small text-muted">@{{ c.claimant.username }}</div>
+          </td>
+          <td class="text-nowrap">{{ c.created_at|date:"d M Y" }}</td>
+          <td>{% include "includes/status_badge.html" with value=c.status label=c.get_status_display %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'admin_panel:claim_review' c.pk %}">Review</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">{% include "includes/empty_state.html" with icon="bi-inbox" title="No claims found" text="Try a different status or search term." url=request.path label="Clear filters" %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% include "includes/pagination.html" with querystring="status="|add:status|add:"&q="|add:q %}
 {% endblock %}

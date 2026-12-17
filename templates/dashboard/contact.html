@@ -1,19 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Contact{% endblock %}
 {% block content %}
-<div class="container" style="max-width:760px">
-  <div class="page-header"><h1>Contact us</h1></div>
-  <div class="card p-4">
-    <form method="post" novalidate>
-      {% csrf_token %}
-      <div class="row">
-        <div class="col-md-6">{% with field=form.name %}{% include "includes/form_field.html" %}{% endwith %}</div>
-        <div class="col-md-6">{% with field=form.email %}{% include "includes/form_field.html" %}{% endwith %}</div>
+<section class="page-hero">
+  <div class="container">
+    <span class="page-hero-eyebrow"><i class="bi bi-envelope" aria-hidden="true"></i>Contact</span>
+    <h1>We're here to help.</h1>
+    <p class="lead">Questions about a report, a claim or your account? Send us a message and we will reply by email.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card p-4">
+        <h2 class="h4 mb-3">Send a message</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ form.non_field_errors.0 }}</div>{% endif %}
+          <div class="row">
+            <div class="col-md-6">{% with field=form.name %}{% include "includes/form_field.html" %}{% endwith %}</div>
+            <div class="col-md-6">{% with field=form.email %}{% include "includes/form_field.html" %}{% endwith %}</div>
+          </div>
+          {% with field=form.subject %}{% include "includes/form_field.html" %}{% endwith %}
+          {% with field=form.message %}{% include "includes/form_field.html" %}{% endwith %}
+          <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-send me-1" aria-hidden="true"></i>Send message</button>
+        </form>
       </div>
-      {% with field=form.subject %}{% include "includes/form_field.html" %}{% endwith %}
-      {% with field=form.message %}{% include "includes/form_field.html" %}{% endwith %}
-      <button class="btn btn-primary js-loading" type="submit"><i class="bi bi-send me-1"></i>Send message</button>
-    </form>
+    </div>
+    <div class="col-lg-5">
+      <div class="card p-4 mb-4">
+        <h2 class="h5 mb-3">Before you write</h2>
+        <ul class="info-list">
+          <li><i class="bi bi-search" aria-hidden="true"></i><span>Looking for something? Check the <a href="{% url 'items:list' 'found' %}">found items</a> and <a href="{% url 'items:list' 'lost' %}">lost items</a> lists first.</span></li>
+          <li><i class="bi bi-journal-plus" aria-hidden="true"></i><span>Report a missing or found item directly from your dashboard.</span></li>
+          <li><i class="bi bi-patch-check" aria-hidden="true"></i><span>Claims are reviewed by campus administration; you can track their status in My Claims.</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <h2 class="h5 mb-3">Quick links</h2>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-primary" href="{% url 'dashboard:how_it_works' %}"><i class="bi bi-signpost-split me-1" aria-hidden="true"></i>How It Works</a>
+          <a class="btn btn-outline-secondary" href="{% url 'items:list' 'lost' %}"><i class="bi bi-search me-1" aria-hidden="true"></i>Browse Lost Items</a>
+          <a class="btn btn-outline-secondary" href="{% url 'items:list' 'found' %}"><i class="bi bi-box-seam me-1" aria-hidden="true"></i>Browse Found Items</a>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

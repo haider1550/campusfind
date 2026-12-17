@@ -2,13 +2,32 @@
 {% load item_extras %}
 {% block title %}My Reports{% endblock %}
 {% block content %}
-<div class="page-header"><h1>My Reports</h1><div><a href="{% url 'items:create' 'lost' %}" class="btn btn-primary btn-sm me-1">+ Lost</a><a href="{% url 'items:create' 'found' %}" class="btn btn-accent btn-sm">+ Found</a></div></div>
-<ul class="nav nav-pills mb-3" role="tablist">
-  <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-lost" type="button">Lost <span class="badge text-bg-light">{{ lost_items|length }}</span></button></li>
-  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-found" type="button">Found <span class="badge text-bg-light">{{ found_items|length }}</span></button></li>
+<div class="page-header">
+  <div>
+    <h1>My Reports</h1>
+    <div class="page-subtitle">Track the lost and found reports you have submitted.</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'items:create' 'lost' %}" class="btn btn-primary btn-sm"><i class="bi bi-search me-1" aria-hidden="true"></i>Report lost item</a>
+    <a href="{% url 'items:create' 'found' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-box2-heart me-1" aria-hidden="true"></i>Report found item</a>
+  </div>
+</div>
+
+<ul class="nav nav-pills cf-tabs mb-3" role="tablist" aria-label="Report type">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="tab-lost-btn" data-bs-toggle="pill" data-bs-target="#tab-lost" type="button" role="tab" aria-controls="tab-lost" aria-selected="true">
+      <i class="bi bi-search" aria-hidden="true"></i>Lost <span class="badge rounded-pill tab-count">{{ lost_items|length }}</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-found-btn" data-bs-toggle="pill" data-bs-target="#tab-found" type="button" role="tab" aria-controls="tab-found" aria-selected="false">
+      <i class="bi bi-box2-heart" aria-hidden="true"></i>Found <span class="badge rounded-pill tab-count">{{ found_items|length }}</span>
+    </button>
+  </li>
 </ul>
+
 <div class="tab-content">
-  <div class="tab-pane fade show active" id="tab-lost">{% include "items/_report_table.html" with rows=lost_items kind="lost" %}</div>
-  <div class="tab-pane fade" id="tab-found">{% include "items/_report_table.html" with rows=found_items kind="found" %}</div>
+  <div class="tab-pane fade show active" id="tab-lost" role="tabpanel" aria-labelledby="tab-lost-btn">{% include "items/_report_table.html" with rows=lost_items kind="lost" %}</div>
+  <div class="tab-pane fade" id="tab-found" role="tabpanel" aria-labelledby="tab-found-btn">{% include "items/_report_table.html" with rows=found_items kind="found" %}</div>
 </div>
 {% endblock %}

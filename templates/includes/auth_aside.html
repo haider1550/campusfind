@@ -1,0 +1,16 @@
+<aside class="auth-aside">
+  <div>
+    <a class="auth-brand" href="{% url 'dashboard:home' %}">
+      <span class="brand-mark" aria-hidden="true"><i class="bi bi-search-heart"></i></span>
+      <span>Campus<span class="brand-accent">Find</span></span>
+    </a>
+    <h2 class="auth-aside-title">{{ aside_title|default:"Smart campus lost & found." }}</h2>
+    {% if aside_text %}<p class="auth-aside-text">{{ aside_text }}</p>{% endif %}
+  </div>
+  <ul class="auth-aside-list">
+    <li><i class="bi bi-shield-check" aria-hidden="true"></i><span>Private details and sensitive photos stay hidden from the public.</span></li>
+    <li><i class="bi bi-stars" aria-hidden="true"></i><span>Smart suggestions help you find possible matches faster.</span></li>
+    <li><i class="bi bi-patch-check" aria-hidden="true"></i><span>Every claim is verified by a campus administrator.</span></li>
+  </ul>
+  <p class="auth-aside-foot">&copy; {% now "Y" %} CampusFind &middot; Smart Campus Lost &amp; Found Portal</p>
+</aside>

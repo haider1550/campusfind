@@ -1,0 +1,2 @@
+{% load item_extras %}
+<span class="badge status-badge {{ value|badge_class }}{% if extra_class %} {{ extra_class }}{% endif %}">{% if icon %}<i class="bi {{ icon }}" aria-hidden="true"></i>{% endif %}{{ label|default:value }}</span>

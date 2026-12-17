@@ -1,54 +1,135 @@
 {% extends "app_base.html" %}
 {% load item_extras %}
+{% load static %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1>Hello, {{ user.first_name|default:user.username }} 👋</h1><div class="text-muted">Here is what is happening with your reports.</div></div>
-  <div><a href="{% url 'items:create' 'lost' %}" class="btn btn-primary me-1"><i class="bi bi-plus-circle me-1"></i>Lost</a><a href="{% url 'items:create' 'found' %}" class="btn btn-accent"><i class="bi bi-box2-heart me-1"></i>Found</a></div>
+  <div>
+    <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <div class="page-subtitle">Here is what is happening with your reports, matches and claims.</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'items:create' 'lost' %}" class="btn btn-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>Report lost item</a>
+    <a href="{% url 'items:create' 'found' %}" class="btn btn-outline-primary"><i class="bi bi-box2-heart me-1" aria-hidden="true"></i>Report found item</a>
+  </div>
 </div>
+
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-search" label="Lost reports" value=total_lost tone="navy" %}</div>
-  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-box2-heart" label="Found reports" value=total_found tone="amber" %}</div>
-  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-patch-question" label="Active claims" value=active_claims tone="blue" %}</div>
-  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-trophy" label="Recovered items" value=recovered tone="green" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-search" label="Lost reports" value=total_lost tone="navy" hint="Total submitted" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-box2-heart" label="Found reports" value=total_found tone="amber" hint="Total submitted" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-patch-question" label="Active claims" value=active_claims tone="blue" hint="Pending or in review" %}</div>
+  <div class="col-6 col-xl-3">{% include "includes/stat_card.html" with icon="bi-trophy" label="Recovered items" value=recovered tone="green" hint="Returned to owners" %}</div>
 </div>
+
 <div class="row g-4 mb-4">
-  <div class="col-lg-8"><div class="card"><div class="card-header">My reports per month</div><div class="card-body"><div class="chart-box"><canvas id="chartMonthly"></canvas></div></div></div></div>
-  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Status overview</div><div class="card-body"><div class="chart-box"><canvas id="chartStatus"></canvas></div></div></div></div>
-</div>
-<div class="row g-4">
-  <div class="col-lg-7">
-    <div class="card mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center">Suggested matches <a href="{% url 'items:matches' %}" class="small fw-normal">See all</a></div>
-      <div class="card-body">
-        {% for m in matches %}
-        <div class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
-          <div class="score-ring">{{ m.score }}%</div>
-          <div class="flex-grow-1"><div class="fw-semibold">{{ m.found_item.title }}</div><div class="small text-muted">May match your lost "{{ m.lost_item.title }}" &middot; {{ m.found_item.location.name }}</div></div>
-          <a class="btn btn-sm btn-outline-primary" href="{{ m.found_item.get_absolute_url }}">View</a>
-        </div>
-        {% empty %}{% include "includes/empty_state.html" with icon="bi-stars" title="No matches yet" text="When a found report resembles one of your lost items, it will appear here." %}{% endfor %}
-        {% if matches %}<div class="alert alert-light border small mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>A match percentage is only a suggestion, not proof of ownership.</div>{% endif %}
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>My reports per month</span>
+        <span class="dash-card-meta">Last 6 months</span>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-header">Recent activity</div>
-      <div class="list-group list-group-flush">
-        {% for a in activity %}
-        <a href="{{ a.url }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
-          <i class="bi {{ a.icon }} text-primary fs-5"></i><div class="flex-grow-1">{{ a.text }}<div class="small text-muted">{{ a.when|timesince }} ago</div></div>
-          <span class="badge {{ a.status|badge_class }}">{{ a.status|cut:"_"|title }}</span>
-        </a>
-        {% empty %}<div class="p-4">{% include "includes/empty_state.html" with icon="bi-clock-history" title="Nothing yet" text="Your reports and claims will show up here." %}</div>{% endfor %}
+      <div class="card-body">
+        <div class="chart-box">
+          <canvas id="chartMonthly" role="img" aria-label="Bar chart of your lost and found reports over the last six months"></canvas>
+        </div>
       </div>
     </div>
   </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-pie-chart" aria-hidden="true"></i>Status overview</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-box">
+          <canvas id="chartStatus" role="img" aria-label="Doughnut chart of open reports, recovered items and claims in progress"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-stars" aria-hidden="true"></i>Suggested matches</span>
+        <a href="{% url 'items:matches' %}" class="dash-card-link">See all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if matches %}
+      <div class="card-body">
+        <div class="match-list">
+          {% for m in matches %}
+          <div class="match-item">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+              <div class="min-w-0">
+                <a class="match-title" href="{{ m.found_item.get_absolute_url }}">{{ m.found_item.title }}</a>
+                <div class="small text-muted">May match your lost "{{ m.lost_item.title }}" &middot; {{ m.found_item.location.name }}</div>
+              </div>
+              <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <span class="badge {{ m.score|score_class }}">{{ m.score }}%</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ m.found_item.get_absolute_url }}">View</a>
+              </div>
+            </div>
+            <progress class="match-progress {% if m.score >= 70 %}match-high{% elif m.score >= 55 %}match-mid{% else %}match-low{% endif %}" value="{{ m.score }}" max="100" aria-label="Match score for {{ m.found_item.title }}: {{ m.score }} percent">{{ m.score }}%</progress>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="match-note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>A match percentage is only a suggestion, not proof of ownership.</span></div>
+      </div>
+      {% else %}
+      {% include "includes/empty_state.html" with icon="bi-stars" title="No matches yet" text="When a found report resembles one of your lost items, it will appear here." %}
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="dash-card-title"><i class="bi bi-activity" aria-hidden="true"></i>Recent activity</span>
+      </div>
+      {% if activity %}
+      <div class="card-body">
+        <ol class="activity-timeline">
+          {% for a in activity %}
+          <li class="activity-item">
+            <span class="activity-icon {% if a.icon == 'bi-search' %}tone-red{% elif a.icon == 'bi-box2-heart' %}tone-green{% else %}tone-blue{% endif %}" aria-hidden="true"><i class="bi {{ a.icon }}"></i></span>
+            <div class="activity-body">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                <a class="activity-link" href="{{ a.url }}">{{ a.text }}</a>
+                {% include "includes/status_badge.html" with value=a.status label=a.status|cut:"_"|title %}
+              </div>
+              <div class="activity-time"><i class="bi bi-clock" aria-hidden="true"></i>{{ a.when|timesince }} ago</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% else %}
+      {% include "includes/empty_state.html" with icon="bi-clock-history" title="Nothing yet" text="Your reports and claims will show up here." %}
+      {% endif %}
+    </div>
+  </div>
+
   <div class="col-lg-5">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">Notifications <a href="{% url 'notifications:list' %}" class="small fw-normal">See all</a></div>
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="dash-card-title"><i class="bi bi-bell" aria-hidden="true"></i>Notifications{% if unread_notifications %} <span class="badge rounded-pill bg-primary">{{ unread_notifications }}</span>{% endif %}</span>
+        <a href="{% url 'notifications:list' %}" class="dash-card-link">See all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
       {% for n in recent_notifications %}
-      <div class="notif-item {% if not n.is_read %}unread{% endif %}"><i class="bi {{ n.icon }}"></i><div><div class="fw-semibold">{{ n.title }}</div><div class="small text-muted">{{ n.message|truncatechars:90 }}</div><div class="small text-muted">{{ n.created_at|timesince }} ago</div></div></div>
-      {% empty %}<div class="p-4">{% include "includes/empty_state.html" with icon="bi-bell" title="All caught up" %}</div>{% endfor %}
+      <div class="notif-item {% if not n.is_read %}unread{% endif %}">
+        <span class="notif-icon" aria-hidden="true"><i class="bi {{ n.icon }}"></i></span>
+        <div class="flex-grow-1 min-w-0">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div class="fw-semibold">{{ n.title }}{% if not n.is_read %}<span class="visually-hidden"> (unread)</span>{% endif %}</div>
+            {% if not n.is_read %}<span class="notif-dot" aria-hidden="true"></span>{% endif %}
+          </div>
+          <div class="small text-muted">{{ n.message|truncatechars:90 }}</div>
+          <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+        </div>
+      </div>
+      {% empty %}
+      {% include "includes/empty_state.html" with icon="bi-bell" title="All caught up" %}
+      {% endfor %}
     </div>
   </div>
 </div>
@@ -56,5 +137,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-{% load static %}<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
 {% endblock %}
